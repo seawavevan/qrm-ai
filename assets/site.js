@@ -23,7 +23,7 @@
     select.value = id;
     previous.disabled = state ? state.previousDisabled : index === 0;
     next.disabled = state ? state.nextDisabled : false;
-    separate.href = '../slides/chapter05.html#' + id.toLowerCase();
+    separate.href = iframe.src.split('#')[0] + '#' + id.toLowerCase();
   }
   function ready() {
     try {

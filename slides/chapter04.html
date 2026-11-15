@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>第4章 AI辅助编程与可复现环境 · 课堂精练版</title>
+<meta name="description" content="第4章 AI辅助编程与可复现环境（课堂精练版）：空气质量信息公开案例，90分钟，37页。由同名 PDF 课件逐页转换为 HTML，版式、页序与内容与源文件一致。">
+<style>
+/* ============================================================
+   第4章《AI辅助编程与可复现环境》· 课堂精练版 — 课件样式
+   画布 1440 × 810（与源 PDF 的 pdftohtml 提取空间 1:1）
+   版式、字号、配色逐项取自源 PDF 的坐标与取样色。
+   ============================================================ */
+
+:root {
+  color-scheme: only light;
+
+  /* 语义色（取样自源 PDF） */
+  --ink:        #24292F;   /* 正文 */
+  --ink-code:   #1F2937;   /* 代码 */
+  --navy:       #1F4E79;   /* 标题、图内数值 */
+  --blue:       #2F6FB2;   /* 主强调 */
+  --green:      #4A7023;   /* 预期／核对 */
+  --slate-500:  #64748B;   /* 次级正文 */
+  --slate-400:  #94A3B8;   /* 页脚、图注、脚注 */
+  --rule:       #E2E8F0;   /* 分隔线 */
+  --band:       #F1F5F9;   /* 表头带、合计行 */
+  --box-blue:   #EFF6FC;   /* 蓝底提示框 */
+  --box-green:  #F2F7EC;   /* 绿底核对框 */
+  --box-code:   #F6F8FA;   /* 代码底 */
+  --link:       #0563C1;
+
+  --sans: "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC",
+          "Noto Sans SC", "Microsoft YaHei", -apple-system, "Helvetica Neue",
+          Arial, sans-serif;
+  /* 标题：源字体为 Source Han Serif CN Bold（本机未装）。中文字形用 Songti SC，
+     拉丁字形用 Georgia —— 后者的大 x-height 与 Source Serif 接近，字宽也更接近源页 */
+  --serif: Georgia, "Source Han Serif SC", "Noto Serif CJK SC",
+           "Songti SC", "STSong", serif;
+  --song: "SimSun", "Songti SC", "STSong", "Source Han Serif SC", serif;
+  --mono: Menlo, "SF Mono", "DejaVu Sans Mono", Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #101418;
+}
+
+body {
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* ---------- 舞台 ---------- */
+#viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #101418;
+}
+
+#stage {
+  position: relative;
+  width: 1440px;
+  height: 810px;
+  transform-origin: center center;
+  background: #FFFFFF;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1440px;
+  height: 810px;
+  background: #FFFFFF;
+  overflow: hidden;
+  display: none;
+}
+
+.slide.active { display: block; }
+
+
+/* ============================================================
+   页眉：栏目行 / 标题 / 标题下短线
+   ============================================================ */
+.eyebrow {
+  position: absolute;
+  left: 72px;
+  top: 40px;
+  height: 24px;
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: .2px;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.eyebrow.grey { color: var(--slate-500); }
+
+.h1 {
+  position: absolute;
+  left: 72px;
+  top: 71px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 45px;
+  font-weight: 700;
+  line-height: 49px;
+  letter-spacing: -.4px;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.h1-bar {
+  position: absolute;
+  left: 72px;
+  top: 144px;
+  margin: 0;
+  width: 96px;
+  height: 6px;
+  background: var(--blue);
+}
+
+.h1-bar.grey { background: var(--slate-500); }
+
+
+/* ============================================================
+   页脚：细线 + 来源 + 页码
+   ============================================================ */
+.foot {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  top: 758px;
+  border-top: 1px solid var(--rule);
+  padding-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 15px;
+  line-height: 18px;
+  color: var(--slate-400);
+}
+
+.foot .pn { white-space: nowrap; }
+
+
+/* ============================================================
+   正文通用：绝对定位的文本块
+   y 值一律取自源 PDF 的文本基线带（top 值为盒顶，靠 margin 校准）
+   ============================================================ */
+.t {
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* 字号阶梯：margin-top 由 tools/calib.py 实测校准，
+   使字形上沿落在「top + 0.16em」，与源 PDF 的 run box 顶一致 */
+.f15 { font-size: 15px; line-height: 18px; margin-top: 0px; }
+.f16 { font-size: 16px; line-height: 20px; margin-top: 0px; }
+.f18 { font-size: 18px; line-height: 22px; margin-top: 0px; }
+.f19 { font-size: 19px; line-height: 24px; margin-top: -1px; }
+.f21 { font-size: 21px; line-height: 26px; margin-top: 0px; }
+.f22 { font-size: 22px; line-height: 27px; margin-top: 0px; }
+.f23 { font-size: 23px; line-height: 28px; margin-top: 0px; }
+.f24 { font-size: 24px; line-height: 29px; margin-top: 0px; }
+.f25 { font-size: 25px; line-height: 30px; margin-top: 0px; }
+.f26 { font-size: 26px; line-height: 31px; margin-top: -1px; }
+.f27 { font-size: 27px; line-height: 32px; margin-top: 1px; }
+.f28 { font-size: 28px; line-height: 34px; margin-top: -1px; }
+.f29 { font-size: 29px; line-height: 35px; margin-top: 0px; }
+.f30 { font-size: 30px; line-height: 36px; margin-top: -1px; }
+.f32 { font-size: 32px; line-height: 38px; margin-top: 0px; }
+.f34 { font-size: 34px; line-height: 40px; margin-top: 0px; }
+.f36 { font-size: 36px; line-height: 43px; margin-top: 0px; }
+.f38 { font-size: 38px; line-height: 45px; margin-top: 0px; }
+.f42 { font-size: 42px; line-height: 50px; margin-top: 0px; }
+.f45 { font-size: 45px; line-height: 49px; margin-top: 1px; }
+.f54 { font-size: 54px; line-height: 64px; margin-top: 0px; }
+.f66 { font-size: 66px; line-height: 78px; margin-top: -1px; }
+
+.mono  { font-family: var(--mono); margin-top: -1px; }
+.song  { font-family: var(--song); }
+.serif { font-family: var(--serif); }
+.b     { font-weight: 700; }
+
+.c-ink   { color: var(--ink); }
+.c-code  { color: var(--ink-code); }
+.c-navy  { color: var(--navy); }
+.c-blue  { color: var(--blue); }
+.c-green { color: var(--green); }
+.c-slate { color: var(--slate-500); }
+.c-note  { color: var(--slate-400); }
+.c-link  { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 大号编号数字：源字体（思源宋体）的等高数字比宋体 SC 高约 15%，
+   这里按 1.15 倍放大并重设行高，使字形包围盒与源页一致 */
+.n54 { font-size: 62px; line-height: 72px; margin-top: 0px; }
+.n42 { font-size: 48px; line-height: 56px; margin-top: 0px; }
+.n36 { font-size: 41px; line-height: 48px; margin-top: 0px; }
+.n33 { font-size: 38px; line-height: 45px; margin-top: 0px; }
+.n32 { font-size: 37px; line-height: 43px; margin-top: 0px; }
+
+/* 行内强调用 span */
+.blue  { color: var(--blue); }
+.green { color: var(--green); }
+.muted { color: var(--slate-500); }
+.note  { color: var(--slate-400); }
+
+
+/* ============================================================
+   块级元素
+   ============================================================ */
+.box {
+  position: absolute;
+  background: var(--box-blue);
+}
+.box.green { background: var(--box-green); }
+.box.code  { background: var(--box-code); }
+
+/* 代码块 */
+.code-block {
+  position: absolute;
+  background: var(--box-code);
+  overflow: hidden;
+}
+.code-block pre {
+  margin: 0;
+  font-family: var(--mono);
+  color: var(--ink-code);
+  white-space: pre;
+}
+
+/* 表格式说明（用 grid 复刻源表：表头带 + 横线） */
+.grid-tbl { position: absolute; }
+.grid-tbl .gh {
+  display: flex;
+  align-items: center;
+  background: var(--band);
+  color: var(--navy);
+  font-family: var(--song);
+}
+.grid-tbl .gr {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  font-family: var(--song);
+}
+.grid-tbl .gr.last { border-bottom: 2px solid var(--rule); }
+
+
+/* ---------- 表格式说明（复刻源表：表头带 + 横线） ---------- */
+.gt { position: absolute; }
+.gt .gh, .gt .gr {
+  display: flex;
+  align-items: center;
+  padding-left: 11px;
+  font-family: var(--song);
+  font-size: 24px;
+  line-height: 1;
+}
+.gt .gh { background: var(--band); color: var(--navy); }
+.gt .gr { color: var(--ink); border-bottom: 1px solid var(--rule); }
+.gt .gr.last { border-bottom: 2px solid var(--rule); }
+.gt .gh > *, .gt .gr > * { flex: none; }
+.gt .mono { font-family: var(--mono); }
+.gt .hl { background: var(--box-blue); }
+
+/* 带左侧竖线的引言块 */
+.quote {
+  position: absolute;
+  border-left: 6px solid var(--blue);
+  padding-left: 24px;
+}
+
+/* 编号列表（大号数字 + 说明文字） */
+.numlist { position: absolute; }
+.numlist .row { position: absolute; }
+.numlist .num {
+  position: absolute;
+  font-family: var(--serif);
+  color: var(--blue);
+  font-weight: 700;
+  left: 0;
+}
+.numlist .txt {
+  position: absolute;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* 编号（无列表，纯数字标记） */
+.step-num {
+  position: absolute;
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--blue);
+}
+
+/* 页内小标签 */
+.label {
+  position: absolute;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 提示框内文本 */
+.boxtext {
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* 图注 */
+.caption {
+  position: absolute;
+  font-size: 16px;
+  line-height: 27px;
+  color: var(--slate-400);
+}
+
+/* 图表容器 */
+.chart { position: absolute; }
+.chart svg { display: block; }
+
+
+/* ============================================================
+   放映界面（HUD / 进度 / 概览 / 帮助）
+   ============================================================ */
+#progress {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 3px;
+  width: 0;
+  background: var(--blue);
+  z-index: 40;
+  transition: width .18s ease;
+}
+
+#hud {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 45;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: #8FA3B8;
+  background: rgba(16, 20, 24, .72);
+  border: 1px solid rgba(143, 163, 184, .22);
+  border-radius: 8px;
+  padding: 7px 12px;
+  backdrop-filter: blur(6px);
+  transition: opacity .2s;
+}
+
+#hud kbd {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: #C7D6E4;
+  background: rgba(143, 163, 184, .16);
+  border: 1px solid rgba(143, 163, 184, .28);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin: 0 1px;
+}
+
+#hud .pos { color: #E4EDF5; font-variant-numeric: tabular-nums; }
+
+body.idle #hud { opacity: 0; }
+
+#help {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  place-items: center;
+  background: rgba(8, 12, 16, .86);
+  color: #D8E4EE;
+  font-family: var(--sans);
+}
+#help.on { display: grid; }
+#help .sheet {
+  max-width: 760px;
+  background: #141A20;
+  border: 1px solid #263440;
+  border-radius: 14px;
+  padding: 34px 38px 30px;
+}
+#help h2 { margin: 0 0 18px; font-size: 24px; font-weight: 700; color: #fff; }
+#help table { border-collapse: collapse; font-size: 16px; }
+#help td { padding: 7px 0; vertical-align: top; }
+#help td:first-child { padding-right: 34px; white-space: nowrap; color: #A9BDCE; }
+#help kbd {
+  font-size: 13px;
+  color: #DCE8F2;
+  background: #1D2830;
+  border: 1px solid #33434F;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+#help .tip { margin-top: 20px; font-size: 15px; color: #8FA3B8; line-height: 1.7; }
+
+/* ---------- 概览 ---------- */
+body.overview #stage { transform: none !important; }
+body.overview #viewport {
+  position: static;
+  display: block;
+  background: #101418;
+  padding: 40px 0 60px;
+}
+body.overview #stage {
+  position: static;
+  width: auto;
+  height: auto;
+  background: transparent;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+  padding: 0 40px;
+  transform: none;
+}
+body.overview #stage > .slide { display: none !important; }
+body.overview .thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid #263440;
+  background: #fff;
+}
+body.overview .thumb-wrap .slide {
+  position: absolute;
+  inset: auto;
+  left: 0;
+  top: 0;
+  display: block !important;
+  transform-origin: top left;
+  pointer-events: none;
+}
+body.overview .thumb-wrap.cur { outline: 3px solid var(--blue); outline-offset: 2px; }
+body.overview .thumb-wrap { cursor: pointer; }
+body.overview .thumb-no {
+  position: absolute;
+  left: 6px;
+  bottom: 4px;
+  font-size: 11px;
+  color: #6D8095;
+  z-index: 3;
+  background: rgba(16,20,24,.7);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+/* ---------- 单页截图模式（供比对工具使用） ---------- */
+body.shot #hud,
+body.shot #progress,
+body.shot #help { display: none !important; }
+body.shot #viewport {
+  position: static;
+  display: block;
+  background: #FFFFFF;
+}
+body.shot #stage { transform: none !important; }
+body.shot .slide { display: none; }
+body.shot .slide.active { display: block; }
+
+
+/* ============================================================
+   打印 / 导出 PDF
+   ============================================================ */
+@media print {
+  @page { size: 15in 8.4375in; margin: 0; }
+
+  html, body { background: #FFFFFF; overflow: visible; height: auto; }
+  #viewport {
+    position: static;
+    display: block;
+    background: #fff;
+  }
+  #stage {
+    position: static;
+    width: 1440px;
+    height: auto;
+    transform: none !important;
+    background: #fff;
+  }
+  #hud, #progress, #help { display: none !important; }
+  .slide {
+    position: relative;
+    display: block !important;
+    width: 1440px;
+    height: 810px;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    overflow: hidden;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+}
+
+</style>
+<style>#stage{flex-shrink:0}body.embedded #hud{display:none}</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="viewport">
+<div id="stage">
+
+<!-- ============================================================
+     P01 封面 / P02 课程导航
+     ============================================================ -->
+
+<section class="slide" data-id="P01">
+  <div class="t f22 c-blue b" style="left:96px; top:109px; letter-spacing:2.4px">第4章 · 课堂精练版</div>
+
+  <div class="t f66 serif c-navy b" style="left:96px; top:159px">AI辅助编程与可复现环境</div>
+
+  <div class="t f30 c-slate" style="left:96px; top:266px">空气质量信息公开案例 · 90分钟（2 × 45分钟）</div>
+
+  <div style="position:absolute; left:96px; top:336px; width:108px; height:6px; background:var(--blue)"></div>
+
+  <div style="position:absolute; left:96px; top:387px; width:6px; height:132px; background:var(--blue)"></div>
+
+  <div class="t f19 c-blue b" style="left:126px; top:388px">本课核心问题</div>
+
+  <div class="t f30 c-ink" style="left:126px; top:434px">怎样把研究任务交给AI协助执行，并得到自己能理解、检查和重</div>
+  <div class="t f30 c-ink" style="left:126px; top:489px">新运行的结果？</div>
+
+  <div class="t f21 c-slate" style="left:96px; top:589px">适用对象：第一次接触R与AI辅助编程的跨学科学生</div>
+  <div class="t f21 c-slate" style="left:96px; top:632px">配套材料：chapter4_fieldrollout_课堂精练教学包（R脚本 · 数据 · AI任务卡）</div>
+
+  <!-- 封面右侧：三批地点记录数（源 PDF 内嵌矢量图的复刻） -->
+  <div class="chart" style="left:900px; top:270px; width:456px; height:370px">
+    <svg width="456" height="370" viewBox="900 270 456 370" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#4682B4">
+        <rect x="960" y="483" width="96" height="114"/>
+        <rect x="1098" y="417" width="96" height="180"/>
+        <rect x="1236" y="321" width="96" height="276"/>
+      </g>
+      <g fill="#1F4E79" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="19" text-anchor="middle">
+        <text x="1008" y="470">74</text>
+        <text x="1146" y="404">116</text>
+        <text x="1284" y="308">177</text>
+      </g>
+      <line x1="946" y1="600" x2="1346" y2="600" stroke="#1F4E79" stroke-width="4"/>
+      <g fill="#64748B" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="16" text-anchor="middle">
+        <text x="1008" y="631">第1批</text>
+        <text x="1146" y="631">第2批</text>
+        <text x="1284" y="631">第3批</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="caption" style="left:928px; top:655px; width:441px; text-align:center">本课案例数据：367条地点记录的三批分布（74 / 116 / 177<br>）</div>
+
+  <div class="foot" style="left:96px; right:96px">
+    <span>来源：LOCAL-01 · DESIGN-01（完整条目见讲者备注，核对日期2026-09-28）</span>
+    <span class="pn">01 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P02">
+  <div class="eyebrow">P02 · 课程导航 · 1—2分钟</div>
+  <h1 class="h1">今天的完成标准</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f27 c-ink" style="left:72px; top:177px">课堂结束时，我能够：</div>
+
+  <div class="t n54 serif c-blue b" style="left:72px; top:239px">01</div>
+  <div class="t f30 c-ink" style="left:174px; top:263px">打开项目，运行并保存一段R代码。</div>
+
+  <div class="t n54 serif c-blue b" style="left:72px; top:341px">02</div>
+  <div class="t f30 c-ink" style="left:174px; top:365px">说明统计表和图使用了哪些数据、在数什么。</div>
+
+  <div class="t n54 serif c-blue b" style="left:72px; top:443px">03</div>
+  <div class="t f30 c-ink" style="left:174px; top:467px">检查AI生成的代码，并从空会话重新得到结果。</div>
+
+  <div class="box" style="left:72px; top:570px; width:1296px; height:126px"></div>
+  <div class="t f21 c-blue b" style="left:108px; top:595px">课堂产出</div>
+  <div class="t f27 c-ink" style="left:108px; top:630px">R脚本 ｜ 分组表 ｜ 一张图 ｜ 一条AI协作记录</div>
+
+  <div class="foot">
+    <span>来源：LOCAL-01 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">02 / 37</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     P03—P07 · 总体介绍 / 环境认识 / 环境演示 / 方案说明
+     ============================================================ -->
+
+<section class="slide" data-id="P03">
+  <div class="eyebrow">P03 · 总体介绍 · 2—4分钟</div>
+  <h1 class="h1">R在社会科学研究中的用途</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f28 c-ink" style="left:72px; top:176px">R是一种用于<span class="blue">统计计算与图形</span>的语言和环境。</div>
+
+  <div class="gt" style="left:72px; top:243px; width:1296px">
+    <div class="gh" style="height:69px"><div style="width:337px">研究环节</div><div>R可以支持的工作</div></div>
+    <div class="gr" style="height:82px"><div style="width:337px" class="blue">数据准备</div><div>读取、整理、构造变量</div></div>
+    <div class="gr" style="height:82px"><div style="width:337px" class="blue">实证分析</div><div>描述统计、估计模型、模拟研究</div></div>
+    <div class="gr last" style="height:81px"><div style="width:337px">研究交流</div><div>生成图表、保存分析过程、复现结果</div></div>
+  </div>
+
+  <div class="box green" style="left:72px; top:597px; width:1296px; height:99px"></div>
+  <div class="t f25" style="left:108px; top:634px"><span class="green">本课先完成</span><span class="c-ink">数据准备</span><span class="green">与</span><span class="c-ink">描述统计</span><span class="c-ink">，后续课程再连接政策评估。</span></div>
+
+  <div class="foot">
+    <span>来源：R-ABOUT · ECON-01 · DD-13 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">03 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P04">
+  <div class="eyebrow">P04 · 总体介绍 · 4—6分钟</div>
+  <h1 class="h1">R的基本结构</h1>
+  <div class="h1-bar"></div>
+
+  <div class="gt" style="left:72px; top:177px; width:1296px">
+    <div class="gh" style="height:71px"><div style="width:285px">概念</div><div style="width:544px">初学者的理解</div><div>本课中的例子</div></div>
+    <div class="gr" style="height:87px"><div style="width:285px">对象与名称</div><div style="width:544px">用名称引用数据或结果</div><div><span class="mono">air</span>、<span class="mono">wave_summary</span></div></div>
+    <div class="gr" style="height:87px"><div style="width:285px">向量与数据框</div><div style="width:544px">一组值；按行列组织的表</div><div>点位数列、地点资料表</div></div>
+    <div class="gr" style="height:87px"><div style="width:285px">函数与参数</div><div style="width:544px">调用功能，指定输入</div><div><span class="mono">sum(...)</span>、<span class="mono">head(..., 3)</span></div></div>
+    <div class="gr last" style="height:87px"><div style="width:285px">包</div><div style="width:544px">扩展已有功能</div><div><span class="mono">dplyr</span>、<span class="mono">ggplot2</span></div></div>
+  </div>
+
+  <div class="t f27 c-ink" style="left:72px; top:645px">代码可以<span class="blue">逐段运行</span>，也可以<span class="blue">保存为脚本后从头运行</span>。</div>
+
+  <div class="foot">
+    <span>来源：R4DS-02 · ADV-02 · R-ABOUT · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">04 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P05">
+  <div class="eyebrow">P05 · 环境认识 · 6—8分钟</div>
+  <h1 class="h1">R、RStudio、tidyverse与AI</h1>
+  <div class="h1-bar"></div>
+
+  <div class="gt" style="left:72px; top:177px; width:1296px">
+    <div class="gh" style="height:62px"><div style="width:311px">名称</div><div>在今天的工作中负责什么</div></div>
+    <div class="gr" style="height:82px"><div style="width:311px"><span class="mono">R</span></div><div>执行代码并计算结果</div></div>
+    <div class="gr" style="height:82px"><div style="width:311px"><span class="mono">RStudio</span></div><div>编辑脚本、组织项目、显示对象与图</div></div>
+    <div class="gr" style="height:82px"><div style="width:311px"><span class="mono">tidyverse</span></div><div>提供读数据、处理数据、作图的常用函数</div></div>
+    <div class="gr last" style="height:81px"><div style="width:311px">AI助手</div><div>协助编写、解释和修改代码</div></div>
+  </div>
+
+  <div class="box" style="left:72px; top:603px; width:1296px; height:93px"></div>
+  <div class="t f27" style="left:108px; top:632px"><span class="blue">学生</span><span class="c-ink">负责提出任务、检查结果和保存修订。</span></div>
+
+  <div class="foot">
+    <span>来源：R-ABOUT · R4DS-00 · R4DS-03 · POSIT-01 · LOCAL-02 · POSIT-PROJ（完整条目见讲者备注）</span>
+    <span class="pn">05 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P06">
+  <div class="eyebrow">P06 · 环境演示 · 8—9分钟</div>
+  <h1 class="h1">课堂项目与脚本</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f27 c-ink" style="left:72px; top:171px">今天只需要找到：</div>
+
+  <div class="gt" style="left:72px; top:225px; width:1296px">
+    <div class="gr hl" style="height:88px"><div style="width:544px"><span class="mono c-blue">chapter4_compact.Rproj</span></div><div class="c-navy">打开课堂项目</div></div>
+    <div class="gr" style="height:89px"><div style="width:544px"><span class="mono c-blue">R/01_classroom.R</span></div><div>保存和运行代码</div></div>
+    <div class="gr" style="height:88px"><div style="width:544px"><span class="mono c-blue">data/air_class.csv</span></div><div>读取课堂数据</div></div>
+    <div class="gr last" style="height:89px"><div style="width:544px"><span class="mono c-blue">output/</span></div><div>保存运行结果</div></div>
+  </div>
+
+  <div class="box" style="left:72px; top:615px; width:1296px; height:83px"></div>
+  <div class="t f27" style="left:108px; top:639px"><span class="blue">编辑器</span><span class="c-ink">保存过程，</span><span class="blue">Console</span><span class="c-ink">显示执行结果。</span></div>
+
+  <div class="foot">
+    <span>来源：LOCAL-03 · R4DS-06 · POSIT-PROJ · POSIT-RUN（完整条目见讲者备注）</span>
+    <span class="pn">06 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P07">
+  <div class="eyebrow">P07 · 方案说明 · 9—11分钟</div>
+  <h1 class="h1">AI编程环境的几种路径</h1>
+  <div class="h1-bar"></div>
+
+  <div class="gt" style="left:72px; top:177px; width:1296px">
+    <div class="gh" style="height:72px; border-bottom:2px solid var(--rule)"><div style="width:726px">路径</div><div>本课安排</div></div>
+    <div class="gr hl" style="height:86px; border-bottom:2px solid var(--rule)"><div style="width:726px">RStudio + Posit Assistant + DeepSeek</div><div class="blue">课堂示范方案</div></div>
+    <div class="gr" style="height:87px"><div style="width:726px">RStudio + 网页AI</div><div>可直接使用的备用方案</div></div>
+    <div class="gr" style="height:85px"><div style="width:726px"><span class="mono">gander</span> / <span class="mono">ellmer</span> 等R工具</div><div>拓展路径，配置见 P10—P11</div></div>
+  </div>
+
+  <div class="t f24 c-blue" style="left:72px; top:544px; font-weight:700">共同标准</div>
+  <div class="t f28 c-ink" style="left:72px; top:599px">能运行R、能检查代码、能保存过程、能重跑结果。</div>
+
+  <div class="foot">
+    <span>来源：POSIT-02 · GANDER-01 · ELLMER-01 · LLMSR-01 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">07 / 37</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     P08—P12 · DeepSeek 连接 / Posit Assistant / ellmer / gander /
+                第一次 AI 问答与 R 运行
+     ============================================================ -->
+
+<section class="slide" data-id="P08">
+  <div class="eyebrow">P08 · 环境演示 · 11—13分钟</div>
+  <h1 class="h1">DeepSeek连接与课堂使用方式</h1>
+  <div class="h1-bar"></div>
+
+  <div class="box green" style="left:72px; top:168px; width:1296px; height:66px"></div>
+  <div class="t f24" style="left:108px; top:186px"><span class="green">课前已完成</span><span class="c-ink">：R、RStudio、tidyverse和助手扩展安装。</span></div>
+
+  <div class="t f24 c-blue" style="left:72px; top:258px; font-weight:700">课堂确认</div>
+
+  <div class="t n36 serif c-blue b" style="left:94px; top:316px">1</div>
+  <div class="t f27 c-ink" style="left:156px; top:321px">打开Posit Assistant。</div>
+
+  <div class="t n36 serif c-blue b" style="left:94px; top:388px">2</div>
+  <div class="t f27 c-ink" style="left:156px; top:393px">在提供商设置中选择DeepSeek并配置自己的API key。</div>
+
+  <div class="t n36 serif c-blue b" style="left:94px; top:460px">3</div>
+  <div class="t f27 c-ink" style="left:156px; top:465px">选择当前可用模型，进入Ask模式。</div>
+
+  <div class="t n36 serif c-blue b" style="left:94px; top:532px">4</div>
+  <div class="t f27 c-ink" style="left:156px; top:537px">发一个小问题，确认能得到回复。</div>
+
+  <div class="t f25 c-slate" style="left:72px; top:618px">配置失败时先使用<span class="blue">网页AI</span>继续课堂。</div>
+  <div class="t f18 c-note" style="left:72px; top:673px">软件说明核对：2026-09-28 ｜ 界面细节以授课机器当前版本实测为准</div>
+
+  <div class="foot">
+    <span>来源：POSIT-01 · POSIT-02 · POSIT-03 · DEEPSEEK-01 · LOCAL-02（完整条目见讲者备注）</span>
+    <span class="pn">08 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P09">
+  <div class="eyebrow">P09 · 环境演示 · 11—13分钟（与P08同段）</div>
+  <h1 class="h1">Posit Assistant：侧边栏里的编程Agent</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f22 c-blue b" style="left:72px; top:175px">它是什么</div>
+  <div class="t f21 c-ink" style="left:72px; top:223px">住在RStudio侧边栏的对话式Agent，专为数据科学设计。</div>
+  <div class="t f21 c-ink" style="left:72px; top:260px">连接当前R会话：能看到已加载的包、数据框与控制台历史，建</div>
+  <div class="t f21 c-ink" style="left:72px; top:297px">议基于真实环境而非通用假设。</div>
+
+  <div class="t f22 c-blue b" style="left:744px; top:175px">与DeepSeek的连接（P08已完成）</div>
+  <div class="box code" style="left:744px; top:216px; width:624px; height:144px"></div>
+  <div class="t f21 c-ink" style="left:768px; top:242px">提供商设置中选择 DeepSeek，填入自己的API key；侧边栏对</div>
+  <div class="t f21 c-ink" style="left:768px; top:279px">话即由所选模型驱动。</div>
+  <div class="t f19 c-slate" style="left:768px; top:316px">密钥只在设置界面填写：不公开、不截图、不进作业。</div>
+
+  <div class="t f22 c-blue b" style="left:72px; top:403px">三种工作方式</div>
+  <div class="t f21 c-ink" style="left:72px; top:451px">Ask：只读问答——可看文件与会话，但不改文件、不运行代码</div>
+  <div class="t f21 c-ink" style="left:72px; top:488px">。课堂默认。</div>
+  <div class="t f21 c-ink" style="left:72px; top:526px">Normal：改动文件或运行代码前先征求你确认。</div>
+  <div class="t f21 c-ink" style="left:72px; top:565px">/plan：先写实施计划，你审完再动手。</div>
+
+  <div class="t f22 c-blue b" style="left:744px; top:403px">它能做的 与 不能替你的</div>
+  <div class="t f21 c-ink" style="left:744px; top:452px">能：解释代码、给出修改建议；经确认后编辑文件、在你的会话中</div>
+  <div class="t f21 c-ink" style="left:744px; top:491px">运行代码。</div>
+  <div class="t f21 c-ink" style="left:744px; top:530px">不能替你：判断研究问题、核对数字、为结果负责。</div>
+  <div class="t f21 c-slate" style="left:744px; top:569px">课堂默认Ask模式：它读、它建议，运行与保存由你完成。</div>
+
+  <div class="box green" style="left:72px; top:645px; width:600px; height:88px"></div>
+  <div class="t f21" style="left:96px; top:659px"><span class="green">同一验收标准</span><span class="c-ink">：Agent写入的代码同样过P19任务卡——人</span></div>
+  <div class="t f21 c-ink" style="left:96px; top:696px">工检查 + 空会话重跑。</div>
+
+  <div class="foot">
+    <span>来源：POSIT-01 · POSIT-02 · POSIT-03 · POSIT-04 · DEEPSEEK-01（完整条目见讲者备注）</span>
+    <span class="pn">09 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P10">
+  <div class="eyebrow">P10 · 拓展配置 · 课后完成，不占课堂时间</div>
+  <h1 class="h1">在R里直接对话：ellmer连接DeepSeek</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f22 c-ink" style="left:72px; top:181px">ellmer是tidyverse团队的R包：用同一套R代码对接多家</div>
+  <div class="t f23 c-ink" style="left:72px; top:221px">大模型，官方支持DeepSeek。</div>
+
+  <div class="t n33 serif c-blue b" style="left:94px; top:288px">1</div>
+  <div class="t f23 c-ink" style="left:150px; top:297px">安装：install.packages 装入 ellmer。</div>
+
+  <div class="t n33 serif c-blue b" style="left:92px; top:366px">2</div>
+  <div class="t f23 c-ink" style="left:150px; top:356px">配置：密钥写入 .Renviron，每个R会话自动读取</div>
+  <div class="t f23 c-ink" style="left:150px; top:393px">。</div>
+
+  <div class="t n33 serif c-blue b" style="left:92px; top:445px">3</div>
+  <div class="t f23 c-ink" style="left:150px; top:434px">对话：chat_deepseek() 建对象，chat$chat() 提</div>
+  <div class="t f23 c-ink" style="left:150px; top:472px">问。</div>
+
+  <div class="box" style="left:72px; top:528px; width:558px; height:99px"></div>
+  <div class="t f21" style="left:96px; top:548px"><span class="blue">密钥边界</span><span class="c-ink">：只写进 .Renviron；不进脚本、不进截图、</span></div>
+  <div class="t f21 c-ink" style="left:96px; top:585px">不进作业提交。</div>
+
+  <div class="t f18 c-slate" style="left:72px; top:659px">模型名以当前可用列表为准：models_deepseek() 可列出；ellmer文档</div>
+  <div class="t f18 c-slate" style="left:72px; top:691px">当前默认 deepseek-v4-flash。</div>
+
+  <div class="code-block" style="left:672px; top:174px; width:696px; height:459px">
+    <pre style="padding:21px 0 0 24px; font-size:19px; line-height:36.3px">install.packages(c("ellmer", "usethis"))
+
+# 密钥写入 .Renviron（每个R会话自动读取）
+usethis::edit_r_environ()
+# 在打开的文件中加一行，保存后重启R：
+# DEEPSEEK_API_KEY="sk-你的密钥"
+
+library(ellmer)
+chat &lt;- chat_deepseek(model = "deepseek-v4-flash")
+chat$chat("用一行R代码计算1到100的和")</pre>
+  </div>
+
+  <div class="t f19" style="left:696px; top:685px"><span class="green">预期</span><span class="c-ink">：控制台流式返回回答；同一chat对象继续 $chat() 自动携带上下文。</span></div>
+
+  <div class="foot">
+    <span>来源：ELLMER-01 · DEEPSEEK-01 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">10 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P11">
+  <div class="eyebrow">P11 · 拓展配置 · 课后完成，不占课堂时间</div>
+  <h1 class="h1">gander：带着上下文写代码、改代码</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f22 c-blue b" style="left:72px; top:175px">它做什么</div>
+  <div class="t f21 c-ink" style="left:72px; top:223px">类Copilot体验：在RStudio里唤起对话框、输入请求，回答</div>
+  <div class="t f21 c-ink" style="left:72px; top:260px">以流式直接写入当前脚本。</div>
+  <div class="t f21 c-ink" style="left:72px; top:297px">它自动携带两类上下文：光标周围的代码行；全局环境中相</div>
+  <div class="t f21 c-ink" style="left:72px; top:337px">关数据框的列名、类型与前几行。</div>
+
+  <div class="t f22 c-blue b" style="left:72px; top:415px">怎么调用</div>
+  <div class="t f21 c-ink" style="left:72px; top:463px">1. 安装 gander（自动带上 ellmer）。</div>
+  <div class="t f21 c-ink" style="left:72px; top:500px">2. 在 .Rprofile 指定底层模型（右）。</div>
+  <div class="t f21 c-ink" style="left:72px; top:538px">3. Addins菜单或自定义快捷键唤起。</div>
+
+  <div class="box green" style="left:72px; top:630px; width:558px; height:102px"></div>
+  <div class="t f21" style="left:96px; top:651px"><span class="green">同一验收标准</span><span class="c-ink">：gander写入的代码同样要过P19任务卡</span></div>
+  <div class="t f21 c-ink" style="left:96px; top:689px">——人工检查 + 空会话重跑。</div>
+
+  <div class="code-block" style="left:672px; top:174px; width:696px; height:285px">
+    <pre style="padding:22px 0 0 24px; font-size:19px; line-height:36.2px">install.packages("gander")
+
+# 指定底层模型：写入 .Rprofile，启动R即生效
+usethis::edit_r_profile()
+# 加入：
+options(gander.chat = ellmer::chat_deepseek(
+  model = "deepseek-v4-flash"))</pre>
+  </div>
+
+  <div class="t f22 c-blue b" style="left:672px; top:484px">三个可调项</div>
+  <div class="t f19 c-ink" style="left:672px; top:532px">上下文范围：gander.dims 默认取前5行×最多100列；调小可减少token与隐私暴</div>
+  <div class="t f19 c-ink" style="left:672px; top:566px">露。</div>
+  <div class="t f19 c-ink" style="left:672px; top:601px">代码风格：gander.style，默认tidyverse风格。</div>
+  <div class="t f19 c-ink" style="left:672px; top:637px">事后审计：gander_peek() 返回上一次实际发送的完整对话。</div>
+
+  <div class="foot">
+    <span>来源：GANDER-01 · ELLMER-01 · DEEPSEEK-01 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">11 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P12">
+  <div class="eyebrow">P12 · 短实践 · 13—15分钟</div>
+  <h1 class="h1">第一次AI问答与R运行</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f22 c-blue b" style="left:72px; top:175px">向AI提问</div>
+
+  <div class="quote" style="left:72px; top:222px; height:96px"></div>
+  <div class="t f28 c-ink" style="left:102px; top:257px">“请解释下面两行R代码，预测结果。不要改文件或运行代码。”</div>
+
+  <div class="code-block" style="left:72px; top:354px; width:780px; height:164px">
+    <pre style="padding:31px 0 0 36px; font-size:30px; line-height:57px">x &lt;- 2 + 3
+print(x)</pre>
+  </div>
+
+  <div class="box green" style="left:888px; top:354px; width:480px; height:164px"></div>
+  <div class="t f24 c-green" style="left:924px; top:392px; font-weight:700">预期输出</div>
+  <div class="t f38 c-green" style="left:924px; top:439px; font-weight:700">5</div>
+
+  <div class="t f28" style="left:72px; top:572px"><span class="c-ink">运行后检查：</span><span class="green">Console里是否出现5？</span></div>
+  <div class="t f18 c-note" style="left:72px; top:637px">代码说明：课堂环境演示代码，本课程自编；不属于主分析脚本。</div>
+
+  <div class="foot">
+    <span>来源：R4DS-02 · POSIT-03 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">12 / 37</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     P13—P18 · 案例导入 / 读入数据 / 第一张图 / 语法解释 /
+                第二批地点 / 核验与恢复
+     ============================================================ -->
+
+<section class="slide" data-id="P13">
+  <div class="eyebrow">P13 · 案例导入 · 15—17分钟</div>
+  <h1 class="h1">空气质量信息公开的地点资料</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f25 c-ink" style="left:72px; top:179px">数据：367条地点记录，课堂使用5列（本页展示其中4列）。</div>
+  <div class="t f25 c-ink" style="left:72px; top:225px">一行：原资料列示的<span class="blue">一个地点</span>，包含城市及县级地点。</div>
+
+  <div class="gt" style="left:72px; top:273px; width:1296px">
+    <div class="gh" style="height:65px">
+      <div style="width:389px">地点</div>
+      <div style="width:233px">批次 <span class="mono">wave</span></div>
+      <div style="width:233px">点位 <span class="mono">sites</span></div>
+      <div>原日期文本</div>
+    </div>
+    <div class="gr" style="height:66px">
+      <div style="width:389px">北京市</div>
+      <div style="width:233px; justify-content:center; display:flex; padding-right:0"><span>1</span></div>
+      <div style="width:233px; justify-content:flex-end; display:flex; padding-right:27px"><span>12</span></div>
+      <div>2012.01.21</div>
+    </div>
+    <div class="gr" style="height:66px">
+      <div style="width:389px">天津市</div>
+      <div style="width:233px; justify-content:center; display:flex"><span>1</span></div>
+      <div style="width:233px; justify-content:flex-end; display:flex; padding-right:27px"><span>15</span></div>
+      <div>2013.02.28</div>
+    </div>
+    <div class="gr last" style="height:66px">
+      <div style="width:389px">石家庄市</div>
+      <div style="width:233px; justify-content:center; display:flex"><span>1</span></div>
+      <div style="width:233px; justify-content:flex-end; display:flex; padding-right:27px"><span>8</span></div>
+      <div>2012.06.01</div>
+    </div>
+  </div>
+
+  <div class="t f18 c-note" style="left:72px; top:550px">record_id 另作追踪ID保留在CSV中；日期列保持原样，本课不解析。</div>
+
+  <div class="box" style="left:72px; top:594px; width:1296px; height:102px"></div>
+  <div class="t f28" style="left:108px; top:631px"><span class="blue">今天问</span><span class="c-ink">：各批有多少地点、多少点位，哪些记录缺日期？</span></div>
+
+  <div class="foot">
+    <span>来源：CASE-01 · CASE-02 · LOCAL-01（完整条目见讲者备注）</span>
+    <span class="pn">13 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P14">
+  <div class="eyebrow">P14 · 实践停留 · 17—20分钟</div>
+  <h1 class="h1">读入课堂数据</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f24" style="left:72px; top:176px"><span class="blue">操作</span><span class="c-ink">：运行脚本STEP 1的导入部分。　　</span><span class="green">检查</span><span class="c-ink">：nrow(air)应为367，head(air, 3)显示前三行。</span></div>
+  <div class="t f24 c-ink" style="left:72px; top:218px">read_csv读取文件，air引用读入的表。类型参数由教师提供。</div>
+
+  <div class="code-block" style="left:72px; top:270px; width:840px; height:396px">
+    <pre style="padding:26px 0 0 30px; font-size:24px; line-height:44.9px">library(tidyverse)
+air &lt;- read_csv("data/air_class.csv",
+  col_types = cols(.default = col_character(),
+                   wave = col_integer(),
+                   sites = col_integer()),
+  na = "", show_col_types = FALSE)
+nrow(air)
+head(air, 3)</pre>
+  </div>
+
+  <div class="box green" style="left:948px; top:270px; width:420px; height:396px"></div>
+  <div class="t f21 c-green" style="left:984px; top:301px; font-weight:700">预期检查</div>
+  <div class="t f22 c-ink" style="left:984px; top:355px">367 行、5 列</div>
+  <div class="t f23 c-ink" style="left:984px; top:411px">前三条：北京市12、天津市15、石</div>
+  <div class="t f23 c-ink" style="left:984px; top:455px">家庄市8</div>
+  <div class="t f19 c-slate" style="left:984px; top:512px">与P13样例表一致</div>
+
+  <div class="t f18 c-note" style="left:72px; top:688px">代码：主脚本STEP 1前7行，完整可运行（含类型参数），在合法语法位置换行。</div>
+
+  <div class="foot">
+    <span>来源：R4DS-07 · LOCAL-03 · CASE-01 · READR-CSV（完整条目见讲者备注）</span>
+    <span class="pn">14 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P15">
+  <div class="eyebrow">P15 · 实践停留 · 20—25分钟</div>
+  <h1 class="h1">第一张图：三批的地点数量</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f23" style="left:72px; top:172px"><span class="blue">操作</span><span class="c-ink">：运行STEP 1的计数与作图部分。</span></div>
+  <div class="t f23" style="left:72px; top:212px"><span class="green">预期</span><span class="c-ink">：第1批74条，第2批116条，第3批177条。</span></div>
+  <div class="t f21 c-slate" style="left:72px; top:256px">count数行，geom_col把已经计算的数值画成柱高。</div>
+
+  <div class="code-block" style="left:72px; top:303px; width:720px; height:378px">
+    <pre style="padding:22px 0 0 27px; font-size:23px; line-height:40.5px">wave_counts &lt;- air |&gt; count(wave)
+print(wave_counts)
+p_places &lt;- ggplot(wave_counts,
+        aes(x = factor(wave), y = n)) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Wave", y = "Locality records",
+       title = "Records by wave")
+print(p_places)</pre>
+  </div>
+
+  <!-- 右侧：三批地点记录数（源 PDF 内嵌矢量图的复刻） -->
+  <div class="chart" style="left:840px; top:170px; width:560px; height:520px">
+    <svg width="560" height="520" viewBox="840 170 560 520" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#EDF2F7" stroke-width="1">
+        <line x1="907" x2="1376" y1="192" y2="192"/>
+        <line x1="907" x2="1376" y1="228" y2="228"/>
+        <line x1="907" x2="1376" y1="264" y2="264"/>
+        <line x1="907" x2="1376" y1="300" y2="300"/>
+        <line x1="907" x2="1376" y1="336" y2="336"/>
+        <line x1="907" x2="1376" y1="372" y2="372"/>
+        <line x1="907" x2="1376" y1="408" y2="408"/>
+        <line x1="907" x2="1376" y1="444" y2="444"/>
+        <line x1="907" x2="1376" y1="480" y2="480"/>
+        <line x1="907" x2="1376" y1="516" y2="516"/>
+      </g>
+      <g font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000" text-anchor="end" dominant-baseline="middle">
+        <text x="903" y="192">200</text>
+        <text x="903" y="228">180</text>
+        <text x="903" y="264">160</text>
+        <text x="903" y="300">140</text>
+        <text x="903" y="336">120</text>
+        <text x="903" y="372">100</text>
+        <text x="903" y="408">80</text>
+        <text x="903" y="444">60</text>
+        <text x="903" y="480">40</text>
+        <text x="903" y="516">20</text>
+        <text x="903" y="552">0</text>
+      </g>
+      <g fill="#4682B4">
+        <rect x="955" y="422" width="80" height="130"/>
+        <rect x="1107" y="345" width="80" height="207"/>
+        <rect x="1260" y="236" width="80" height="316"/>
+      </g>
+      <g font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#1F4E79" text-anchor="middle">
+        <text x="995" y="493">74</text>
+        <text x="1147" y="455">116</text>
+        <text x="1300" y="400">177</text>
+      </g>
+      <line x1="918" y1="194" x2="918" y2="560" stroke="#888888" stroke-width="2"/>
+      <line x1="894" y1="555" x2="1376" y2="555" stroke="#888888" stroke-width="2"/>
+      <g font-family="'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="18" fill="#000000" text-anchor="middle">
+        <text x="995" y="585">第1批</text>
+        <text x="1147" y="585">第2批</text>
+        <text x="1300" y="585">第3批</text>
+        <text x="1147" y="614" font-size="18">批次</text>
+      </g>
+      <text x="861" y="434" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#000000" text-anchor="middle" transform="rotate(-90 861 434)">地点记录数</text>
+    </svg>
+  </div>
+
+  <div class="caption" style="left:855px; top:661px; width:520px">预期结果（根据课堂数据重绘的可编辑图）：74 / 116 / 177，合计367</div>
+
+  <div class="foot">
+    <span>来源：R4DS-01 · GG-01 · LOCAL-03 · CASE-01 · DP-COUNT（完整条目见讲者备注）</span>
+    <span class="pn">15 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P16">
+  <div class="eyebrow">P16 · 语法解释 · 25—27分钟</div>
+  <h1 class="h1">一条数据处理语句的读法</h1>
+  <div class="h1-bar"></div>
+
+  <div class="gt" style="left:72px; top:177px; width:1296px">
+    <div class="gh" style="height:64px"><div style="width:492px">写法</div><div>在本课中怎么读</div></div>
+    <div class="gr" style="height:84px"><div style="width:492px"><span class="mono c-blue">wave2 &lt;- ...</span></div><div>将右侧结果命名为<span>wave2</span></div></div>
+    <div class="gr" style="height:84px"><div style="width:492px"><span class="mono c-blue">air |&gt; ...</span></div><div>从<span>air</span>开始，然后继续处理</div></div>
+    <div class="gr" style="height:84px"><div style="width:492px"><span class="mono c-blue">filter(wave == 2)</span></div><div>选择<span>wave</span>等于<span>2</span>的行</div></div>
+    <div class="gr last" style="height:84px"><div style="width:492px"><span class="mono c-blue">select(...)</span></div><div>选择要保留的列</div></div>
+  </div>
+
+  <div class="box" style="left:72px; top:615px; width:1296px; height:83px"></div>
+  <div class="t f27" style="left:108px; top:639px"><span class="c-ink">函数括号中放</span><span class="blue">输入和参数</span><span class="c-ink">。</span><span class="mono c-ink">#</span><span class="c-ink">后面是注释。</span></div>
+
+  <div class="foot">
+    <span>来源：R4DS-02 · R4DS-03 · ADV-02 · LOCAL-01 · DP-FILTER · DP-SELECT（完整条目见讲者备注）</span>
+    <span class="pn">16 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P17">
+  <div class="eyebrow">P17 · 实践停留 · 27—32分钟</div>
+  <h1 class="h1">第二批地点：选行与选列</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f25" style="left:72px; top:176px"><span class="blue">任务</span><span class="c-ink">：取出第2批，保留ID、地点、批次和点位数。先预测行数，再运行。</span></div>
+  <div class="t f25" style="left:72px; top:223px"><span class="blue">修改练习</span><span class="c-ink">：把2改成1，看看行数怎样变化。</span></div>
+
+  <div class="code-block" style="left:72px; top:279px; width:810px; height:300px">
+    <pre style="padding:25px 0 0 30px; font-size:24px; line-height:44.9px">wave2 &lt;- air |&gt;
+  filter(wave == 2) |&gt;
+  select(record_id, place_name, wave, sites)
+print(nrow(wave2))
+print(nrow(air))</pre>
+  </div>
+
+  <div class="box green" style="left:918px; top:279px; width:450px; height:300px"></div>
+  <div class="t f21 c-green" style="left:954px; top:307px; font-weight:700">预期核对（先预测再看）</div>
+  <div class="t f24 c-ink" style="left:954px; top:362px">第2批：116 行</div>
+  <div class="t f24 c-ink" style="left:954px; top:411px">第1批：74 行</div>
+  <div class="t f24 c-ink" style="left:954px; top:461px">air 仍为 367 行</div>
+
+  <div class="t f18 c-note" style="left:72px; top:607px">代码：主脚本STEP 2（投影省略head展示行，RStudio按完整STEP运行）。</div>
+
+  <div class="foot">
+    <span>来源：R4DS-03 · LOCAL-03 · CASE-01 · DP-FILTER · DP-SELECT（完整条目见讲者备注）</span>
+    <span class="pn">17 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P18">
+  <div class="eyebrow">P18 · 核验与恢复 · 32—35分钟</div>
+  <h1 class="h1">筛选后的对象与原始数据</h1>
+  <div class="h1-bar"></div>
+
+  <div class="gt" style="left:72px; top:177px; width:1296px">
+    <div class="gh" style="height:71px"><div style="width:466px">对象</div><div>当前应有什么</div></div>
+    <div class="gr" style="height:84px"><div style="width:466px"><span class="mono">air</span></div><div>全部<span>367</span>条地点记录</div></div>
+    <div class="gr" style="height:84px"><div style="width:466px"><span class="mono">wave2</span></div><div>第<span>2</span>批<span>116</span>条记录</div></div>
+    <div class="gr last" style="height:84px"><div style="width:466px"><span class="mono">data/air_class.csv</span></div><div>磁盘上的原始课堂输入</div></div>
+  </div>
+
+  <div class="box" style="left:72px; top:543px; width:1296px; height:108px"></div>
+  <div class="t f28" style="left:108px; top:583px"><span class="blue">继续前</span><span class="c-ink">：把筛选条件恢复为 </span><span class="mono blue">wave == 2</span><span class="c-ink">，并重新运行STEP 2。</span></div>
+
+  <div class="foot">
+    <span>来源：LOCAL-03 · R4DS-06 · DESIGN-01 · DP-FILTER（完整条目见讲者备注）</span>
+    <span class="pn">18 / 37</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     P19—P24 · AI 任务单 / AI 生成的代码 / 核对表 / 开放分享 /
+                日期缺失标记 / 缺失记录的筛选
+     ============================================================ -->
+
+<section class="slide" data-id="P19">
+  <div class="eyebrow">P19 · AI任务发出 · 35—37分钟</div>
+  <h1 class="h1">给AI的分组统计任务单</h1>
+  <div class="h1-bar"></div>
+
+  <div class="gt" style="left:72px; top:177px; width:1296px">
+    <div class="gh" style="height:108px"><div style="width:207px" class="blue">输入</div><div class="c-navy"><span>air</span>，每行一个地点，<span>wave</span>为批次，<span>sites</span>为点位数。</div></div>
+    <div class="gr" style="height:108px"><div style="width:207px" class="blue">目标</div><div>按批次输出地点数<span>n_places</span>和点位总数<span>n_sites</span>。</div></div>
+    <div class="gr" style="height:108px"><div style="width:207px" class="blue">约束</div><div>使用<span>tidyverse</span>与<span>|&gt;</span>，保留<span>air</span>，不删行、不补值。</div></div>
+    <div class="gr" style="height:108px; border-bottom:2px solid var(--rule)"><div style="width:207px" class="blue">验收</div><div>结果命名<span>wave_summary</span>；解释<span>n()</span>与<span>sum(sites)</span>的区别。</div></div>
+  </div>
+
+  <div class="box" style="left:72px; top:642px; width:1296px; height:65px"></div>
+  <div class="t f25" style="left:108px; top:658px"><span class="blue">一次只请AI完成这一段。</span><span class="c-ink">完整提示词见讲者备注与 docs/AI任务卡.md 任务卡A。</span></div>
+
+  <div class="foot">
+    <span>来源：LOCAL-04 · DESIGN-01 · CASE-01（完整条目见讲者备注）</span>
+    <span class="pn">19 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P20">
+  <div class="eyebrow">P20 · 实践停留 · 37—42分钟</div>
+  <h1 class="h1">AI生成的代码与逐行解释</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f25" style="left:72px; top:168px"><span class="c-ink">先运行</span><span class="blue">自己的AI回答</span><span class="c-ink">，再与参考实现核对。</span></div>
+
+  <div class="code-block" style="left:72px; top:228px; width:750px; height:375px">
+    <pre style="padding:26px 0 0 30px; font-size:24px; line-height:44.9px">wave_summary &lt;- air |&gt;
+  group_by(wave) |&gt;
+  summarise(n_places = n(),
+            n_sites = sum(sites),
+            .groups = "drop")
+print(wave_summary)
+print(sum(wave_summary$n_sites))</pre>
+  </div>
+
+  <div class="t f25" style="left:870px; top:260px"><span class="mono blue">group_by</span><span class="c-ink"> 分组，</span><span class="mono blue">summarise</span><span class="c-ink"> 让每组形成</span></div>
+  <div class="t f25 c-ink" style="left:870px; top:306px">一行。</div>
+  <div class="t f25" style="left:870px; top:374px"><span class="mono blue">n()</span><span class="c-ink"> 统计地点记录数，</span><span class="mono blue">sum(sites)</span><span class="c-ink"> 加总点</span></div>
+  <div class="t f25 c-ink" style="left:870px; top:420px">位数。</div>
+  <div class="t f25 c-slate" style="left:870px; top:488px">两者回答不同问题，不能互换。</div>
+
+  <div class="t f18 c-note" style="left:72px; top:637px">代码：主脚本STEP 3参考实现；自己的AI回答形式不同但含义一致时，不必机械替换。</div>
+
+  <div class="foot">
+    <span>来源：LOCAL-03 · LOCAL-04 · R4DS-03 · DP-GROUP · DP-SUMMARY（完整条目见讲者备注）</span>
+    <span class="pn">20 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P21">
+  <div class="eyebrow">P21 · 结果解释 · 42—45分钟</div>
+  <h1 class="h1">地点计数与点位求和的核对</h1>
+  <div class="h1-bar"></div>
+
+  <div class="gt" style="left:222px; top:183px; width:997px">
+    <div class="gh" style="height:79px; justify-content:center; text-align:center">
+      <div style="width:339px"><span>wave</span></div>
+      <div style="width:329px" class="blue"><span>n_places</span> 地点数</div>
+      <div style="width:329px" class="green"><span>n_sites</span> 点位数</div>
+    </div>
+    <div class="gr" style="height:81px; justify-content:center; text-align:center">
+      <div style="width:339px"><span>1</span></div>
+      <div style="width:329px"><span>74</span></div>
+      <div style="width:329px"><span>496</span></div>
+    </div>
+    <div class="gr" style="height:80px; justify-content:center; text-align:center">
+      <div style="width:339px"><span>2</span></div>
+      <div style="width:329px"><span>116</span></div>
+      <div style="width:329px"><span>449</span></div>
+    </div>
+    <div class="gr" style="height:81px; justify-content:center; text-align:center">
+      <div style="width:339px"><span>3</span></div>
+      <div style="width:329px"><span>177</span></div>
+      <div style="width:329px"><span>552</span></div>
+    </div>
+    <div class="gh" style="height:80px; justify-content:center; text-align:center">
+      <div style="width:339px">合计</div>
+      <div style="width:329px"><b>367</b></div>
+      <div style="width:329px"><b>1497</b></div>
+    </div>
+  </div>
+
+  <div class="t f30" style="left:405px; top:630px"><span class="c-ink">代码可以运行，</span><span class="blue">还要检查它回答的是哪个问题</span><span class="c-ink">。</span></div>
+
+  <div class="foot">
+    <span>来源：CASE-01 · LOCAL-05 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">21 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P22">
+  <div class="eyebrow">P22 · 开放分享 · 45—55分钟</div>
+  <h1 class="h1">AI协作中的一次检查</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f27 c-ink" style="left:72px; top:171px">请两组代表各用3分钟说明：</div>
+
+  <div class="t n42 serif c-blue b" style="left:72px; top:235px">1</div>
+  <div class="t f32 c-ink" style="left:150px; top:254px">我交给AI的任务是什么？</div>
+
+  <div class="t n42 serif c-blue b" style="left:72px; top:325px">2</div>
+  <div class="t f32 c-ink" style="left:150px; top:344px">它给出了什么，我实际运行后发生了什么？</div>
+
+  <div class="t n42 serif c-blue b" style="left:72px; top:415px">3</div>
+  <div class="t f32 c-ink" style="left:150px; top:434px">我检查或修改了哪一处，依据是什么？</div>
+
+  <div class="box" style="left:72px; top:545px; width:864px; height:90px"></div>
+  <div class="box green" style="left:936px; top:545px; width:432px; height:90px"></div>
+  <div class="t f22 c-ink" style="left:254px; top:559px; font-weight:700">第一组</div>
+  <div class="t f22 c-blue" style="left:256px; top:599px; font-weight:700">3 分钟</div>
+  <div class="t f22 c-ink" style="left:686px; top:559px; font-weight:700">第二组</div>
+  <div class="t f22 c-blue" style="left:688px; top:599px; font-weight:700">3 分钟</div>
+  <div class="t f22 c-ink" style="left:1107px; top:559px; font-weight:700">教师归纳</div>
+  <div class="t f22 c-green" style="left:1120px; top:599px; font-weight:700">4 分钟</div>
+
+  <div class="t f21 c-slate" style="left:72px; top:673px">使用刚完成的真实实践材料：提示词、模型回答、运行结果、人工检查。</div>
+
+  <div class="foot">
+    <span>来源：LOCAL-04 · LOCAL-01 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">22 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P23">
+  <div class="eyebrow">P23 · AI解释任务 · 55—57分钟</div>
+  <h1 class="h1">日期缺失标记的含义</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f27 c-ink" style="left:72px; top:171px">下一步只诊断原日期文本是否为空。</div>
+  <div class="t f22 c-blue b" style="left:72px; top:235px">先预测</div>
+
+  <div class="t n36 serif c-blue b" style="left:72px; top:283px">1</div>
+  <div class="t f28" style="left:144px; top:298px"><span class="c-ink">新增</span><span class="mono c-ink">date_missing</span><span class="c-ink">后，air行数会变吗？</span></div>
+
+  <div class="t n36 serif c-blue b" style="left:72px; top:355px">2</div>
+  <div class="t f28" style="left:144px; top:370px"><span class="mono c-ink">date_missing</span><span class="c-ink">为TRUE是什么意思？</span></div>
+
+  <div class="code-block" style="left:72px; top:450px; width:1296px; height:96px">
+    <pre style="padding:30px 0 0 36px; font-size:25px; line-height:42px">air &lt;- air |&gt; mutate(date_missing = is.na(field_date_raw))</pre>
+  </div>
+
+  <div class="box" style="left:72px; top:582px; width:1296px; height:84px"></div>
+  <div class="t f25" style="left:108px; top:607px"><span class="c-ink">请AI解释</span><span class="mono c-ink">mutate</span><span class="c-ink">与</span><span class="mono c-ink">is.na</span><span class="c-ink">，</span><span class="blue">先让自己作出判断</span><span class="c-ink">。</span></div>
+
+  <div class="foot">
+    <span>来源：LOCAL-04 · R4DS-03 · CASE-01 · DP-MUTATE（完整条目见讲者备注）</span>
+    <span class="pn">23 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P24">
+  <div class="eyebrow">P24 · 实践停留 · 57—60分钟</div>
+  <h1 class="h1">缺失记录的筛选</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f24" style="left:72px; top:173px"><span class="blue">操作</span><span class="c-ink">：运行STEP 4。查看missing_rows的行数，并核对air的行数。</span></div>
+  <div class="t f24 c-green" style="left:72px; top:215px">新增变量与筛选子表是两个不同动作。</div>
+
+  <div class="code-block" style="left:72px; top:258px; width:840px; height:396px">
+    <pre style="padding:21px 0 0 27px; font-size:23px; line-height:40.4px">air &lt;- air |&gt;
+  mutate(date_missing = is.na(field_date_raw))
+missing_rows &lt;- air |&gt;
+  filter(date_missing) |&gt;
+  select(record_id, place_name, wave,
+         field_date_raw)
+print(nrow(missing_rows))
+print(sum(air$date_missing))
+print(nrow(air))</pre>
+  </div>
+
+  <div class="box green" style="left:948px; top:258px; width:420px; height:396px"></div>
+  <div class="t f21 c-green" style="left:984px; top:289px; font-weight:700">预期检查</div>
+  <div class="t f24 c-ink" style="left:984px; top:344px">缺失表：<b>25</b> 行</div>
+  <div class="t f24 c-ink" style="left:984px; top:393px">主表 air：<b>367</b> 行</div>
+  <div class="t f24 c-ink" style="left:984px; top:443px">列数由 5 变为 <b>6</b></div>
+
+  <div class="foot">
+    <span>来源：LOCAL-03 · CASE-01 · R4DS-03 · DP-MUTATE · DP-FILTER（完整条目见讲者备注）</span>
+    <span class="pn">24 / 37</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     P25—P31 · 研究判断 / 改图任务 / 两张图 / 可复现环境 /
+                空会话重跑 / 形成性评价 / 课程衔接
+     ============================================================ -->
+
+<section class="slide" data-id="P25">
+  <div class="eyebrow">P25 · 研究判断 · 60—65分钟</div>
+  <h1 class="h1">25条空日期能说明什么</h1>
+  <div class="h1-bar"></div>
+
+  <div class="gt" style="left:72px; top:177px; width:1296px">
+    <div class="gh" style="height:76px"><div style="width:648px" class="green">可以据本表报告</div><div class="muted">还不能据此判断</div></div>
+    <div class="gr" style="height:108px"><div style="width:648px">原日期字段有<span>25</span>条缺失</div><div>这些地点从未公开信息</div></div>
+    <div class="gr" style="height:109px"><div style="width:648px">有<span>342</span>条非空日期文本</div><div>每个日期都代表同一种政策事件</div></div>
+    <div class="gr last" style="height:108px"><div style="width:648px">当前资料的日期覆盖情况</div><div>政策是否改善了空气质量</div></div>
+  </div>
+
+  <div class="box green" style="left:72px; top:615px; width:1296px; height:90px"></div>
+  <div class="t f27" style="left:108px; top:642px"><span class="green">保留未知</span><span class="c-ink">，并写清需要补充的材料。</span></div>
+
+  <div class="foot">
+    <span>来源：CASE-01 · DD-02 · LOCAL-01 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">25 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P26">
+  <div class="eyebrow">P26 · AI修改任务 · 65—67分钟</div>
+  <h1 class="h1">改图任务：点位总数</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f28" style="left:72px; top:176px"><span class="c-ink">请AI生成新图 </span><span class="mono blue">p_sites</span><span class="c-ink">：</span></div>
+
+  <div class="t f28" style="left:108px; top:261px"><span class="c-ink">· 输入改为 </span><span class="mono c-ink">wave_summary</span><span class="c-ink">。</span></div>
+  <div class="t f28" style="left:108px; top:327px"><span class="c-ink">· 横轴保持批次，纵轴改为 </span><span class="mono c-ink">n_sites</span><span class="c-ink">。</span></div>
+  <div class="t f28 c-ink" style="left:108px; top:392px">· 标题和纵轴标签同步说明点位数。</div>
+  <div class="t f28" style="left:108px; top:456px"><span class="c-ink">· 保留原图 </span><span class="mono c-ink">p_places</span><span class="c-ink">。</span></div>
+
+  <div class="box" style="left:72px; top:582px; width:1296px; height:90px"></div>
+  <div class="t f28 c-blue" style="left:108px; top:610px">先说清改动，再运行代码。</div>
+
+  <div class="foot">
+    <span>来源：LOCAL-04 · LOCAL-03 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">26 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P27">
+  <div class="eyebrow">P27 · 实践与解释 · 67—75分钟</div>
+  <h1 class="h1">两张图中的统计单位</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f22 c-blue" style="left:209px; top:172px">左图：地点记录数（74 / 116 / 177）</div>
+  <div class="t f22 c-green" style="left:870px; top:172px">右图：点位总数（496 / 449 / 552）</div>
+
+  <!-- 两张图（源 PDF 内嵌矢量图的复刻）：左＝地点记录数，右＝列示点位数 -->
+  <div class="chart" style="left:60px; top:200px; width:1320px; height:400px">
+    <svg width="1320" height="400" viewBox="60 200 1320 400" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#EDF2F7" stroke-width="1">
+        <line x1="169" x2="685" y1="226" y2="226"/>
+        <line x1="169" x2="685" y1="256.7" y2="256.7"/>
+        <line x1="169" x2="685" y1="287.4" y2="287.4"/>
+        <line x1="169" x2="685" y1="318.1" y2="318.1"/>
+        <line x1="169" x2="685" y1="348.8" y2="348.8"/>
+        <line x1="169" x2="685" y1="379.5" y2="379.5"/>
+        <line x1="169" x2="685" y1="410.2" y2="410.2"/>
+        <line x1="169" x2="685" y1="440.9" y2="440.9"/>
+        <line x1="169" x2="685" y1="471.6" y2="471.6"/>
+        <line x1="169" x2="685" y1="502.3" y2="502.3"/>
+        <line x1="835" x2="1351" y1="226" y2="226"/>
+        <line x1="835" x2="1351" y1="277.2" y2="277.2"/>
+        <line x1="835" x2="1351" y1="328.4" y2="328.4"/>
+        <line x1="835" x2="1351" y1="379.6" y2="379.6"/>
+        <line x1="835" x2="1351" y1="430.8" y2="430.8"/>
+        <line x1="835" x2="1351" y1="482" y2="482"/>
+      </g>
+      <g fill="#4682B4">
+        <rect x="209" y="421" width="90" height="110"/>
+        <rect x="381" y="356" width="90" height="175"/>
+        <rect x="555" y="262" width="90" height="269"/>
+      </g>
+      <g fill="#6E8B3D">
+        <rect x="875" y="280" width="90" height="251"/>
+        <rect x="1047" y="304" width="90" height="227"/>
+        <rect x="1220" y="252" width="90" height="279"/>
+      </g>
+      <g font-family="Arial, Helvetica, sans-serif" font-size="21" text-anchor="middle">
+        <text x="254" y="482" fill="#1F4E79">74</text>
+        <text x="426" y="417" fill="#1F4E79">116</text>
+        <text x="599" y="337" fill="#1F4E79">177</text>
+        <text x="920" y="406" fill="#4A7023">496</text>
+        <text x="1092" y="419" fill="#4A7023">449</text>
+        <text x="1264" y="392" fill="#4A7023">552</text>
+      </g>
+      <g font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000" text-anchor="end" dominant-baseline="middle">
+        <text x="153" y="226">200</text>
+        <text x="153" y="256.7">180</text>
+        <text x="153" y="287.4">160</text>
+        <text x="153" y="318.1">140</text>
+        <text x="153" y="348.8">120</text>
+        <text x="153" y="379.5">100</text>
+        <text x="153" y="410.2">80</text>
+        <text x="153" y="440.9">60</text>
+        <text x="153" y="471.6">40</text>
+        <text x="153" y="502.3">20</text>
+        <text x="153" y="533">0</text>
+        <text x="819" y="226">600</text>
+        <text x="819" y="277.2">500</text>
+        <text x="819" y="328.4">400</text>
+        <text x="819" y="379.6">300</text>
+        <text x="819" y="430.8">200</text>
+        <text x="819" y="482">100</text>
+        <text x="819" y="533">0</text>
+      </g>
+      <line x1="168" y1="227" x2="168" y2="539" stroke="#888888" stroke-width="2"/>
+      <line x1="834" y1="227" x2="834" y2="539" stroke="#888888" stroke-width="2"/>
+      <line x1="163" y1="533" x2="685" y2="533" stroke="#888888" stroke-width="2"/>
+      <line x1="829" y1="533" x2="1351" y2="533" stroke="#888888" stroke-width="2"/>
+      <g font-family="'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="18" fill="#000000" text-anchor="middle">
+        <text x="254" y="565">第1批</text>
+        <text x="426" y="565">第2批</text>
+        <text x="599" y="565">第3批</text>
+        <text x="920" y="565">第1批</text>
+        <text x="1092" y="565">第2批</text>
+        <text x="1264" y="565">第3批</text>
+        <text x="426" y="596" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">批次</text>
+        <text x="1092" y="596" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif">批次</text>
+      </g>
+      <text x="111.5" y="444" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#000000" text-anchor="middle" transform="rotate(-90 111.5 444)">地点记录数</text>
+      <text x="778.5" y="444" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#000000" text-anchor="middle" transform="rotate(-90 778.5 444)">列示点位数</text>
+    </svg>
+  </div>
+
+  <div class="t f25" style="left:72px; top:650px"><span class="c-ink">第一批地点少于第二批，列示点位却多于第二批。</span><span class="blue">两张图的纵轴单位不同。</span></div>
+  <div class="t f18 c-note" style="left:72px; top:694px">预期结果（根据课堂数据重绘的可编辑图，纵轴均从0开始，刻度范围各自独立）</div>
+
+  <div class="foot">
+    <span>来源：CASE-01 · LOCAL-03 · GG-01 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">27 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P28">
+  <div class="eyebrow">P28 · 概念收束 · 75—77分钟</div>
+  <h1 class="h1">本课的可复现工作环境</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f25 c-ink" style="left:72px; top:168px">重跑所需的四项记录：</div>
+
+  <div class="gt" style="left:72px; top:222px; width:1296px">
+    <div class="gh" style="height:94px"><div style="width:726px">固定的输入数据</div><div><span class="mono blue">data/</span></div></div>
+    <div class="gr" style="height:94px"><div style="width:726px">保存后的R脚本与相对路径</div><div><span class="mono blue">R/</span></div></div>
+    <div class="gr" style="height:94px"><div style="width:726px">本次R和包版本记录<span class="song">sessionInfo</span></div><div><span class="mono blue">output/sessionInfo.txt</span></div></div>
+    <div class="gr last" style="height:94px"><div style="width:726px">AI建议如何被检查和修订的记录</div><div><span class="mono blue">logs/ai_record.md</span></div></div>
+  </div>
+
+  <div class="box green" style="left:72px; top:636px; width:1296px; height:79px"></div>
+  <div class="t f27" style="left:108px; top:657px"><span class="c-ink">重跑已保存代码，可以</span><span class="green">独立于AI</span><span class="c-ink">再次生成回答。</span></div>
+
+  <div class="foot">
+    <span>来源：R4DS-06 · LOCAL-03 · LOCAL-04 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">28 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P29">
+  <div class="eyebrow">P29 · 实践停留 · 77—85分钟</div>
+  <h1 class="h1">保存结果与空会话重跑</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t n33 serif c-blue b" style="left:72px; top:175px">1</div>
+  <div class="t f24 c-ink" style="left:138px; top:190px">运行STEP 6，检查并保存结果。</div>
+  <div class="t n33 serif c-blue b" style="left:72px; top:241px">2</div>
+  <div class="t f24 c-ink" style="left:138px; top:256px">保存脚本和AI记录。</div>
+  <div class="t n33 serif c-blue b" style="left:72px; top:307px">3</div>
+  <div class="t f24 c-ink" style="left:138px; top:322px">选择 Session &gt; Restart R，确认课堂对象已清空。</div>
+  <div class="t n33 serif c-blue b" style="left:72px; top:373px">4</div>
+  <div class="t f24 c-ink" style="left:138px; top:388px">运行下方source命令，核对相同结果。</div>
+
+  <div class="t f21 c-green" style="left:72px; top:454px; font-weight:700">检查值</div>
+  <div class="t f25 c-ink" style="left:72px; top:493px">367 条记录 · 1497 个点位 · 25 条日期缺失</div>
+
+  <div class="code-block" style="left:72px; top:558px; width:780px; height:108px">
+    <pre style="padding:19px 0 0 27px; font-size:21px; line-height:38.4px">source("R/01_classroom.R", encoding = "UTF-8",
+       echo = TRUE)</pre>
+  </div>
+
+  <div class="box green" style="left:900px; top:174px; width:468px; height:492px"></div>
+  <div class="t f21 c-green" style="left:936px; top:202px; font-weight:700">重跑应生成的5个输出文件</div>
+  <div class="t f21 mono c-ink" style="left:936px; top:259px">wave_summary.csv</div>
+  <div class="t f21 mono c-ink" style="left:936px; top:305px">missing_rows.csv</div>
+  <div class="t f21 mono c-ink" style="left:936px; top:352px">places.png</div>
+  <div class="t f21 mono c-ink" style="left:936px; top:400px">sites.png</div>
+  <div class="t f21 mono c-ink" style="left:936px; top:447px">sessionInfo.txt</div>
+
+  <div class="foot">
+    <span>来源：LOCAL-03 · R4DS-06 · LOCAL-05 · POSIT-RUN（完整条目见讲者备注）</span>
+    <span class="pn">29 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P30">
+  <div class="eyebrow">P30 · 形成性评价 · 85—88分钟</div>
+  <h1 class="h1">三句独立解释</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f27 c-ink" style="left:72px; top:171px">请独立回答：</div>
+
+  <div class="t n42 serif c-blue b" style="left:72px; top:229px">1</div>
+  <div class="t f30 c-ink" style="left:156px; top:253px">一行代表什么？为什么367与1497不同？</div>
+
+  <div class="t n42 serif c-blue b" style="left:72px; top:325px">2</div>
+  <div class="t f30 c-ink" style="left:156px; top:349px">我检查了AI代码的哪一处，依据是什么？</div>
+
+  <div class="t n42 serif c-blue b" style="left:72px; top:421px">3</div>
+  <div class="t f30 c-ink" style="left:156px; top:445px">为什么要重启R后从头运行？</div>
+
+  <div class="box green" style="left:72px; top:546px; width:1296px; height:108px"></div>
+  <div class="t f21 c-green" style="left:108px; top:568px; font-weight:700">提交</div>
+  <div class="t f25 c-ink" style="left:108px; top:603px">脚本、分组表、一张本机图和一条AI记录。</div>
+
+  <div class="foot">
+    <span>来源：LOCAL-01 · LOCAL-04 · DESIGN-01（完整条目见讲者备注）</span>
+    <span class="pn">30 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="P31">
+  <div class="eyebrow">P31 · 课程衔接 · 88—90分钟</div>
+  <h1 class="h1">课后迁移与后续研究</h1>
+  <div class="h1-bar"></div>
+
+  <div class="t f22 c-blue b" style="left:72px; top:175px">基础练习（20—30分钟）</div>
+  <div class="t f27 c-ink" style="left:72px; top:228px">请AI在分组表增加平均点位数，解释分母，保存并重跑。</div>
+
+  <div class="t f22 c-blue b" style="left:72px; top:328px">拓展任选</div>
+  <div class="t f27 c-ink" style="left:72px; top:381px">日期解析、缺失样本、合并诊断、天津证据审核。</div>
+
+  <div class="box" style="left:72px; top:489px; width:1296px; height:177px"></div>
+  <div class="t f21 c-blue b" style="left:108px; top:514px">优先阅读</div>
+  <div class="t f25 c-ink" style="left:108px; top:561px">R4DS第2、3、6章的相关小节。</div>
+  <div class="t f25 c-ink" style="left:108px; top:611px">完整版（extension/chapter4_fieldrollout_完整版.zip）继续作为拓展材料。</div>
+
+  <div class="foot">
+    <span>来源：LOCAL-06 · R4DS-02 · R4DS-03 · R4DS-06 · CASE-01（完整条目见讲者备注）</span>
+    <span class="pn">31 / 37</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     A01—A06 · 备查附录
+     （附录页的栏目行为灰色，正文仍用同一套版式）
+     ============================================================ -->
+
+<section class="slide" data-id="A01">
+  <div class="eyebrow grey">A01 · 备查附录</div>
+  <h1 class="h1">课前配置与连接排查</h1>
+  <div class="h1-bar grey"></div>
+
+  <div class="t f22 c-blue b" style="left:72px; top:175px">课前顺序</div>
+  <div class="t f25 c-ink" style="left:72px; top:216px">安装R与RStudio，安装tidyverse，解压并打开项目。</div>
+
+  <div class="t f22 c-blue b" style="left:72px; top:286px">助手连接</div>
+  <div class="t f25 c-ink" style="left:72px; top:336px">Posit Assistant / Configure provider / DeepSeek。</div>
+  <div class="t f25 c-ink" style="left:72px; top:386px">密钥在配置界面填写，模型从当前可用列表选择。</div>
+  <div class="t f25 c-ink" style="left:72px; top:435px">课堂对话模式：Ask。</div>
+
+  <div class="box" style="left:72px; top:495px; width:1296px; height:138px"></div>
+  <div class="t f25" style="left:108px; top:532px"><span class="c-ink">连接故障先用</span><span class="blue">网页AI</span><span class="c-ink">。R包故障先用已配置机器结对。</span></div>
+  <div class="t f19 c-slate" style="left:108px; top:579px">单机排错不超过2分钟；安装代码与镜像地址见讲者备注。</div>
+
+  <div class="foot">
+    <span>来源：LOCAL-02 · POSIT-01 · POSIT-02 · POSIT-03 · DEEPSEEK-01 · CRAN-01（完整条目见讲者备注）</span>
+    <span class="pn">32 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="A02">
+  <div class="eyebrow grey">A02 · 备查附录</div>
+  <h1 class="h1">R语法与数据操作速查</h1>
+  <div class="h1-bar grey"></div>
+
+  <div class="gt" style="left:72px; top:168px; width:1296px; font-size:21px">
+    <div class="gh" style="height:54px; font-size:21px"><div style="width:492px">写法</div><div>用途</div></div>
+    <div class="gr" style="height:54px"><div style="width:492px"><span class="mono">x &lt;- ...</span></div><div>用名称引用结果</div></div>
+    <div class="gr" style="height:54px"><div style="width:492px"><span class="mono">f(x,    参数 = 值)</span></div><div>调用函数并设置参数</div></div>
+    <div class="gr" style="height:54px"><div style="width:492px"><span class="mono">c(12, 15, 8)</span></div><div>组合一组值，形成向量</div></div>
+    <div class="gr" style="height:54px"><div style="width:492px"><span class="mono">air$sites</span></div><div>取出一列</div></div>
+    <div class="gr" style="height:54px"><div style="width:492px"><span class="mono">filter / select</span></div><div>选行 / 选列</div></div>
+    <div class="gr" style="height:54px"><div style="width:492px"><span class="mono">mutate</span></div><div>新建或修改列</div></div>
+    <div class="gr" style="height:54px"><div style="width:492px"><span class="mono">group_by / summarise</span></div><div>分组 / 汇总</div></div>
+    <div class="gr" style="height:54px"><div style="width:492px"><span class="mono">count</span></div><div>按组数行</div></div>
+    <div class="gr last" style="height:54px"><div style="width:492px"><span class="mono">|&gt; / +</span></div><div>串联数据处理 / 连接ggplot图层</div></div>
+  </div>
+
+  <div class="foot">
+    <span>来源：R4DS-02 · R4DS-03 · ADV-02 · CASE-01 · DP-FILTER · DP-SELECT · DP-MUTATE · DP-GROUP · DP-SUMMARY · DP-COUNT（详见讲者备注）</span>
+    <span class="pn">33 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="A03">
+  <div class="eyebrow grey">A03 · 备查附录</div>
+  <h1 class="h1">常见问题与最小修复</h1>
+  <div class="h1-bar grey" style="background:#64748B"></div>
+
+  <div class="gt" style="left:72px; top:168px; width:1296px; font-size:21px">
+    <div class="gh" style="height:61px; font-size:21px"><div style="width:544px">现象</div><div>先检查什么</div></div>
+    <div class="gr" style="height:69px"><div style="width:544px">找不到<span class="mono">CSV</span></div><div>是否打开正确的<span class="mono">.Rproj</span>，路径是否一致</div></div>
+    <div class="gr" style="height:69px"><div style="width:544px">找不到<span class="mono">read_csv</span>或对象<span class="mono">air</span></div><div>是否先加载包、运行读入代码</div></div>
+    <div class="gr" style="height:69px"><div style="width:544px"><span class="mono">filter</span>没有按批次筛选</div><div>条件是否写成<span class="mono">wave == 2</span></div></div>
+    <div class="gr" style="height:69px"><div style="width:544px">点位总数变成地点数</div><div>是否误用了<span class="mono">n()</span>代替<span class="mono">sum(sites)</span></div></div>
+    <div class="gr last" style="height:70px"><div style="width:544px">重启后失败</div><div>是否只在<span class="mono">Console</span>修过，忘记保存脚本</div></div>
+  </div>
+
+  <div class="box" style="left:72px; top:603px; width:1296px; height:93px"></div>
+  <div class="t f24" style="left:108px; top:638px"><span class="c-ink">向AI提供</span><span class="blue">失败语句、完整报错与真实字段</span><span class="c-ink">，只求局部修改（任务卡D）。</span></div>
+
+  <div class="foot">
+    <span>来源：LOCAL-04 · R4DS-02 · R4DS-03 · R4DS-06（完整条目见讲者备注）</span>
+    <span class="pn">34 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="A04">
+  <div class="eyebrow grey">A04 · 备查附录</div>
+  <h1 class="h1">完整保存与验收代码</h1>
+  <div class="h1-bar grey" style="background:#64748B"></div>
+
+  <div class="t f27" style="left:72px; top:177px"><span class="c-ink">主脚本 </span><span class="mono c-ink">STEP 6</span><span class="c-ink"> 完成三件事：</span></div>
+
+  <div class="t n42 serif c-blue b" style="left:72px; top:250px">1</div>
+  <div class="t f28 c-ink" style="left:156px; top:271px">检查已知数值（367 / 116 / 1497 / 25）。</div>
+
+  <div class="t n42 serif c-blue b" style="left:72px; top:340px">2</div>
+  <div class="t f28 c-ink" style="left:156px; top:361px">导出CSV与PNG。</div>
+
+  <div class="t n42 serif c-blue b" style="left:72px; top:430px">3</div>
+  <div class="t f28 c-ink" style="left:156px; top:451px">记录sessionInfo。</div>
+
+  <div class="box" style="left:72px; top:549px; width:1296px; height:132px"></div>
+  <div class="t f24" style="left:108px; top:581px"><span class="c-ink">完整代码在本页讲者备注及 </span><span class="mono c-ink">R/01_classroom.R</span><span class="c-ink">，保持可复制。</span></div>
+  <div class="t f24 c-ink" style="left:108px; top:628px">主课件只展示P29的操作顺序和重跑命令。</div>
+
+  <div class="foot">
+    <span>来源：LOCAL-03 · LOCAL-05 · R4DS-06（完整条目见讲者备注）</span>
+    <span class="pn">35 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="A05">
+  <div class="eyebrow grey">A05 · 备查附录</div>
+  <h1 class="h1">阅读资料与使用重点</h1>
+  <div class="h1-bar grey"></div>
+
+  <div class="gt" style="left:72px; top:171px; width:1296px; font-size:21px">
+    <div class="gh" style="height:64px; font-size:21px"><div style="width:674px">资料</div><div>本课用途</div></div>
+    <div class="gr" style="height:71px"><div style="width:674px"><a class="c-link" style="font-size:23px" href="https://r4ds.hadley.nz/" target="_blank" rel="noopener">R for Data Science, 2e</a></div><div>操作与工作流主线</div></div>
+    <div class="gr" style="height:72px"><div style="width:674px"><a class="c-link" style="font-size:23px" href="https://www.econometrics-with-r.org/" target="_blank" rel="noopener">Introduction to Econometrics with R</a></div><div>R与实证研究的联系</div></div>
+    <div class="gr" style="height:72px"><div style="width:674px"><a class="c-link" style="font-size:23px" href="https://adv-r.hadley.nz/" target="_blank" rel="noopener">Advanced R, 2e</a></div><div>教师核准语言概念</div></div>
+    <div class="gr" style="height:72px"><div style="width:674px"><a class="c-link" style="font-size:23px" href="https://book.declaredesign.org/" target="_blank" rel="noopener">Research Design in the Social Sciences</a></div><div>研究问题、数据与分析策略的联系</div></div>
+    <div class="gr" style="height:72px"><div style="width:674px"><a class="c-link" style="font-size:23px" href="https://ellmer.tidyverse.org/" target="_blank" rel="noopener">ellmer</a> 与 <a class="c-link" style="font-size:23px" href="https://simonpcouch.github.io/gander/" target="_blank" rel="noopener">gander</a> 官方文档</div><div>R内AI路径（P10—P11）的配置依据</div></div>
+    <div class="gr last" style="height:72px"><div style="width:674px"><a class="c-link" style="font-size:23px" href="https://luisdva.github.io/llmsr-book/r-pkgs.html" target="_blank" rel="noopener">Large Language Model tools for R</a></div><div>课后发现其他工具的目录</div></div>
+  </div>
+
+  <div class="foot">
+    <span>来源：R4DS-00 · ECON-01 · ADV-02 · DD-02 · DD-13 · ELLMER-01 · GANDER-01 · LLMSR-01（完整条目见讲者备注）</span>
+    <span class="pn">36 / 37</span>
+  </div>
+</section>
+
+
+<section class="slide" data-id="A06">
+  <div class="eyebrow grey">A06 · 备查附录</div>
+  <h1 class="h1">软件与案例来源</h1>
+  <div class="h1-bar grey"></div>
+
+  <div class="gt" style="left:72px; top:171px; width:1296px; font-size:23px">
+    <div class="gh" style="height:98px; font-size:22px"><div style="width:233px">软件依据</div><div>R官方介绍、RStudio与Posit Assistant文档、DeepSeek官方文档、ellmer与gander官方文档。</div></div>
+    <div class="gr" style="height:99px"><div style="width:233px" class="blue">图形依据</div><div>ggplot2的geom_col文档。</div></div>
+    <div class="gr" style="height:99px"><div style="width:233px" class="blue">案例依据</div><div>课堂5列CSV、原始18列转存CSV、fieldrollout.xlsx。</div></div>
+    <div class="gr last" style="height:99px"><div style="width:233px" class="blue">课程依据</div><div>精练讲义、配置说明、课堂脚本与AI任务卡。</div></div>
+  </div>
+
+  <div class="box green" style="left:72px; top:603px; width:1296px; height:99px"></div>
+  <div class="t f24 c-ink" style="left:108px; top:620px">全部来源ID、章节、文件路径与核对日期见设计方案的来源登记；</div>
+  <div class="t f24 c-ink" style="left:108px; top:661px">每页页脚的来源ID可回到登记条目复查。</div>
+
+  <div class="foot">
+    <span>来源：R-ABOUT · POSIT-01 · POSIT-02 · POSIT-04 · DEEPSEEK-01 · ELLMER-01 · GANDER-01 · GG-01 · CASE-01 · CASE-02 · LOCAL-01 · LOCAL-03（详见讲者备注）</span>
+    <span class="pn">37 / 37</span>
+  </div>
+</section>
+
+
+</div><!-- /stage -->
+</div><!-- /viewport -->
+
+<div id="hud">
+  <span class="pos" id="hud-pos">1 / 37</span>
+  <span><kbd>←</kbd><kbd>→</kbd> 翻页</span>
+  <span><kbd>O</kbd> 概览</span>
+  <span><kbd>F</kbd> 全屏</span>
+  <span><kbd>?</kbd> 帮助</span>
+</div>
+
+<div id="help">
+  <div class="sheet">
+    <h2>放映快捷键</h2>
+    <table>
+      <tr><td><kbd>→</kbd> <kbd>空格</kbd> <kbd>PgDn</kbd> <kbd>滚轮</kbd></td><td>下一屏</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>PgUp</kbd></td><td>上一屏</td></tr>
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>首页 / 末页</td></tr>
+      <tr><td><kbd>F</kbd></td><td>全屏放映</td></tr>
+      <tr><td><kbd>O</kbd></td><td>全片概览（点击任一张跳转）</td></tr>
+      <tr><td><kbd>B</kbd></td><td>黑屏 / 恢复</td></tr>
+      <tr><td><kbd>?</kbd></td><td>本帮助</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>关闭浮层</td></tr>
+    </table>
+    <p class="tip">
+      单文件离线版本：样式、图表与脚本全部内嵌，不联网也能放映。<br>
+      页面固定 1440×810 px（16:9），与源 PDF 逐页对应；打印或导出 PDF 时每页一屏。
+    </p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   第4章课件 · 放映驱动
+   →/空格/PageDown 下一屏 · ←/PageUp 上一屏 · Home/End 首末页
+   F 全屏 · O 概览 · B 黑屏 · ? 帮助 · Esc 关闭浮层
+   单页截图模式：?shot=1&p=P14  （供 tools/compare.py 使用）
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var STAGE_W = 1440, STAGE_H = 810;
+  var stage = document.getElementById("stage");
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var progress = document.getElementById("progress");
+  var hudPos = document.getElementById("hud-pos");
+  var help = document.getElementById("help");
+  var cur = 0;
+  var overview = false;
+  var idleTimer = null;
+
+  var params = new URLSearchParams(location.search);
+  var shot = params.get("shot") === "1";
+  var only = params.get("p");
+
+  if (shot) document.body.classList.add("shot");
+
+  function fit() {
+    if (shot || overview) return;
+    var k = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+    stage.style.transform = "scale(" + k + ")";
+  }
+
+  function show(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides[cur].classList.remove("active");
+    cur = i;
+    slides[cur].classList.add("active");
+    if (hudPos) hudPos.textContent = (cur + 1) + " / " + slides.length;
+    if (progress) progress.style.width = ((cur + 1) / slides.length * 100) + "%";
+    if (!shot) {
+      var id = slides[cur].dataset.id;
+      if (id && history.replaceState) history.replaceState(null, "", "#" + id.toLowerCase());
+    }
+    markThumb();
+    document.dispatchEvent(new CustomEvent('deckchange', {detail:{index:cur,total:slides.length,id:slides[cur].dataset.id,previousDisabled:cur===0,nextDisabled:cur===slides.length-1}}));
+  }
+
+  function indexOfId(id) {
+    for (var i = 0; i < slides.length; i++) {
+      if ((slides[i].dataset.id || "").toLowerCase() === String(id).toLowerCase()) return i;
+    }
+    return -1;
+  }
+
+  /* ---------- 概览 ---------- */
+  var thumbs = [];
+  function buildOverview() {
+    if (thumbs.length) return;
+    var frag = document.createDocumentFragment();
+    slides.forEach(function (s, i) {
+      var w = document.createElement("div");
+      w.className = "thumb-wrap";
+      var clone = s.cloneNode(true);
+      clone.classList.add("active");
+      clone.style.display = "block";
+      w.appendChild(clone);
+      var no = document.createElement("div");
+      no.className = "thumb-no";
+      no.textContent = s.dataset.id || (i + 1);
+      w.appendChild(no);
+      w.addEventListener("click", function () {
+        setOverview(false);
+        show(i);
+      });
+      thumbs.push(w);
+      frag.appendChild(w);
+    });
+    stage.appendChild(frag);
+  }
+
+  function setOverview(on) {
+    overview = on;
+    document.body.classList.toggle("overview", on);
+    if (on) buildOverview();
+    if (stage) stage.style.transform = "";
+    fit();
+    markThumb();
+    if (on) sizeThumbs();
+  }
+
+  function sizeThumbs() {
+    thumbs.forEach(function (w) {
+      var sc = w.clientWidth / STAGE_W;
+      var sl = w.querySelector(".slide");
+      if (sl) sl.style.transform = "scale(" + sc + ")";
+    });
+  }
+
+  function markThumb() {
+    thumbs.forEach(function (w, i) { w.classList.toggle("cur", i === cur); });
+  }
+
+  /* ---------- 键盘 ---------- */
+  function fullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen && document.exitFullscreen();
+    }
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === "Escape") {
+      if (help && help.classList.contains("on")) { help.classList.remove("on"); e.preventDefault(); return; }
+      if (overview) { setOverview(false); e.preventDefault(); return; }
+      return;
+    }
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Spacebar") {
+      setOverview(false); show(cur + 1); e.preventDefault(); return;
+    }
+    if (k === "ArrowLeft" || k === "PageUp") {
+      setOverview(false); show(cur - 1); e.preventDefault(); return;
+    }
+    if (k === "Home") { show(0); e.preventDefault(); return; }
+    if (k === "End") { show(slides.length - 1); e.preventDefault(); return; }
+    if (k === "f" || k === "F") { fullscreen(); e.preventDefault(); return; }
+    if (k === "o" || k === "O") { setOverview(!overview); e.preventDefault(); return; }
+    if (k === "?" || k === "/") {
+      if (help) help.classList.toggle("on");
+      e.preventDefault(); return;
+    }
+    if (k === "b" || k === "B") {
+      document.body.style.background = document.body.style.background === "rgb(0, 0, 0)" ? "" : "#000";
+      if (shot) return;
+      stage.style.opacity = stage.style.opacity === "0" ? "" : "0";
+      e.preventDefault(); return;
+    }
+    if (k === "ArrowDown") { setOverview(false); show(cur + 1); e.preventDefault(); }
+    if (k === "ArrowUp") { setOverview(false); show(cur - 1); e.preventDefault(); }
+  });
+
+  /* ---------- 鼠标：滚轮翻页 ---------- */
+  var wheelLock = 0;
+  window.addEventListener("wheel", function (e) {
+    if (overview || shot || window.parent!==window) return;
+    var now = Date.now();
+    if (now - wheelLock < 420) return;
+    if (Math.abs(e.deltaY) < 24 && Math.abs(e.deltaX) < 24) return;
+    wheelLock = now;
+    show(cur + (e.deltaY > 0 || e.deltaX > 0 ? 1 : -1));
+  }, { passive: true });
+
+  /* ---------- 触摸：左右滑动 ---------- */
+  var tStart = null;
+  window.addEventListener("touchstart", function (e) {
+    tStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  window.addEventListener("touchend", function (e) {
+    if (!tStart || overview || shot) return;
+    var dx = e.changedTouches[0].clientX - tStart.x;
+    var dy = e.changedTouches[0].clientY - tStart.y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1));
+    tStart = null;
+  }, { passive: true });
+
+  /* ---------- 空闲隐藏 HUD ---------- */
+  function poke() {
+    document.body.classList.remove("idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { document.body.classList.add("idle"); }, 2600);
+  }
+  window.addEventListener("mousemove", poke);
+  window.addEventListener("keydown", poke);
+  poke();
+
+  window.addEventListener("resize", function () {
+    fit();
+    if (overview) sizeThumbs();
+  });
+
+  /* 地址栏锚点变化（#p15）也翻页 */
+  window.addEventListener("hashchange", function () {
+    if (shot) return;
+    var h = location.hash.replace("#", "");
+    var hi = indexOfId(h);
+    if (hi >= 0 && hi !== cur) show(hi);
+  });
+
+  /* ---------- 启动 ---------- */
+  var start = 0;
+  if (only) {
+    var hit = indexOfId(only) >= 0 ? indexOfId(only) : (parseInt(only, 10) - 1);
+    if (hit >= 0 && hit < slides.length) start = hit;
+  } else if (location.hash) {
+    var h = location.hash.replace("#", "");
+    var hi = indexOfId(h);
+    if (hi >= 0) start = hi;
+  }
+  window.deck = {
+    next: function(){ setOverview(false); show(cur+1); },
+    prev: function(){ setOverview(false); show(cur-1); },
+    count: function(){ return slides.length; },
+    index: function(){ return cur; },
+    ids: function(){ return slides.map(function(s){return s.dataset.id;}); },
+    go: function(id){ var i=typeof id==='number'?id-1:indexOfId(id); if(i>=0){setOverview(false);show(i);} }
+  };
+  if(window.parent!==window) document.body.classList.add('embedded');
+  show(start);
+  fit();
+
+  if (shot) {
+    document.documentElement.style.margin = "0";
+    document.body.style.margin = "0";
+  }
+})();
+
+</script>
+</body>
+</html>

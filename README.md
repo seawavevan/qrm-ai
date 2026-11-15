@@ -39,3 +39,10 @@ python scripts/build_pages.py
 代码、数据、复现包均须逐项取得教师发布指示后再加入。当前未发布 Chapter5_Practice，页面明确说明其状态。外部教材只提供原站链接，不镜像整本参考书。
 
 此仓库未授予课程材料开放再许可。第三方组件保留各自的许可；KaTeX 见 `THIRD_PARTY_NOTICES.md`。
+
+## 第 4 章
+
+- `lessons/chapter04.html`：章节页面。
+- `slides/chapter04.html`：37 页 v1 课件，保留原版排版及放映逻辑，增加父页面控制接口。
+- 更新时先运行 `python scripts/prepare_chapter04.py /path/to/original.html`，再运行 `python scripts/build_pages.py`。
+- `scripts/chapter04.py` 管理本章阅读和学习任务。配套教学包尚未发布。
