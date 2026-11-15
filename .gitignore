@@ -1,0 +1,4 @@
+.openai/
+__pycache__/
+.DS_Store
+instructor-originals/

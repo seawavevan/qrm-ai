@@ -1,0 +1,7 @@
+[
+  {"id":"the-effect","title":"The Effect","author":"Nick Huntington-Klein","type":"在线教材","url":"https://theeffectbook.net/","description":"研究设计、因果图、识别与常用因果推断方法。","onlineView":true,"allowDownload":false},
+  {"id":"the-remix","title":"Causal Inference: The Remix","author":"Scott Cunningham","type":"在线教材","url":"https://mixtape.scunning.com/","description":"潜在结果、分配机制与因果推断设计。","onlineView":true,"allowDownload":false},
+  {"id":"xu-teaching","title":"Yiqing Xu · Teaching","author":"Yiqing Xu","type":"课程与方法","url":"https://yiqingxu.org/teaching/","description":"面板数据与因果推断相关课程资料。","onlineView":true,"allowDownload":false},
+  {"id":"did-resources","title":"Difference-in-Differences Resources","author":"Pedro H. C. Sant’Anna","type":"专题资源","url":"https://psantanna.com/did-resources/","description":"双重差分课程、方法与相关软件资源。","onlineView":true,"allowDownload":false},
+  {"id":"heiss-evaluation","title":"Program Evaluation","author":"Andrew Heiss","type":"课程与方法","url":"https://evalsp26.classes.andrewheiss.com/","description":"政策评估课程中的阅读材料、讲义与练习。","onlineView":true,"allowDownload":false}
+]
