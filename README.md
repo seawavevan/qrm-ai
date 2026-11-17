@@ -46,3 +46,11 @@ python scripts/build_pages.py
 - `slides/chapter04.html`：37 页 v1 课件，保留原版排版及放映逻辑，增加父页面控制接口。
 - 更新时先运行 `python scripts/prepare_chapter04.py /path/to/original.html`，再运行 `python scripts/build_pages.py`。
 - `scripts/chapter04.py` 管理本章阅读和学习任务。配套教学包尚未发布。
+
+## 第 3 章
+
+- `lessons/chapter03.html`：章节页面，沿用统一导航与课件控制。
+- `slides/chapter03.html`：59 页 v1，保留原始 SVG、内嵌字体和图像。
+- 对重复的 SVG 文字样式做无损合并；不重编码图片和字体。课件约 7.15 MB，可独立离线打开，并兼容章节页嵌入控制。
+- `content/chapter03-slides.json`：从原始 SVG 标题提取的逐页索引。
+- 更新：运行 `python3 scripts/prepare_chapter03.py /path/to/original.html`，再运行 `python3 scripts/build_pages.py`。教师原件保存在仓库之外。

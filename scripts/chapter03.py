@@ -1,0 +1,14 @@
+"""Chapter 3 page, rendered by build_pages.py using the shared site shell."""
+from pathlib import Path
+from html import escape
+import json
+
+def render(shell):
+ root=Path(__file__).resolve().parents[1]
+ slides=json.loads((root/'content/chapter03-slides.json').read_text())
+ options=''.join(f'<option value="{s["id"]}">{s["id"]} · {escape(s["title"])}</option>' for s in slides)
+ body=f'''<div class="crumb"><a href="../index.html">课程首页</a><span>/</span><span>第 3 章</span></div><p class="eyebrow">CHAPTER 03 · AI & RESEARCH WORKFLOWS</p><h1 class="lesson-title">现代 AI 概念与研究任务组织</h1><p class="lesson-summary">理解大语言模型的生成机制与能力边界，区分 Prompt、Context、RAG、工具调用与 Agent。以空气质量信息公开为贯穿案例，把研究任务转化为可执行、可核验、保留人工决策点的工作流程。</p><nav class="jump-nav" aria-label="本页目录"><a href="#lecture">在线课件</a><a href="#readings">阅读与工具</a><a href="#practice">学习任务</a></nav>
+ <section class="lesson-section" id="lecture"><div class="section-head"><h2>在线课件</h2><small>59 页 · v1</small></div><div class="viewer" id="viewer"><div class="screen"><iframe id="slides" src="../slides/chapter03.html" title="第3章：现代AI概念与研究任务组织课件" allow="fullscreen" allowfullscreen tabindex="0"></iframe></div><div class="viewer-controls"><button id="previous" type="button" disabled>← 上一步</button><span class="position" id="slide-position" aria-live="polite">载入中</span><button id="next" type="button" disabled>下一步 →</button><button class="expand" id="expand" type="button">全屏查看</button></div></div><p id="viewer-status" role="status" class="text-note" style="margin:8px 0">正在加载课件…</p><noscript><p>启用 JavaScript 后即可翻阅课件。</p></noscript><div class="viewer-bottom"><p>点击课件后，用 ← → 翻页。手机可横屏或单独打开阅读。</p><a id="separate" href="../slides/chapter03.html" target="_blank" rel="noopener">单独打开课件 ↗</a></div><div class="select-row"><label for="slide-select">跳转到</label><select id="slide-select" disabled>{options}</select></div><div class="segments" aria-label="课件分节定位"><button type="button" data-slide="P03" disabled>案例与问题</button><button type="button" data-slide="P12" disabled>模型与生成</button><button type="button" data-slide="P28" disabled>Agent 与工具</button><button type="button" data-slide="P36" disabled>任务与验证</button><button type="button" data-slide="A1a" disabled>术语与附录</button></div></section>
+ <section class="lesson-section" id="readings"><h2>阅读与资料定位</h2><p>阅读地图见课件 P02；术语索引见 A1a、A1b；政策材料与证据定位见 A9；主要参考文献与资料见 REF。</p><p class="text-note">本页保留课件内的资料索引，具体来源与证据边界请结合对应页面阅读。</p></section>
+ <section class="lesson-section" id="practice"><h2>学习任务</h2><ol class="learning-list"><li>根据 P36 与 A3，明确研究任务、编码规则和交付物。</li><li>按照 P43—P45，先独立编码，再执行 AI 任务并保留记录。</li><li>按照 P46—P48，开展同伴审计，核对证据并记录人工决策。</li><li>完成 P49 的离堂解释，将练习衔接到自己的研究项目。</li></ol><p style="margin-top:24px"><a href="chapter04.html">下一章：AI 辅助编程与可复现环境 →</a></p></section>'''
+ (root/'lessons/chapter03.html').write_text(shell('第3章 · 现代AI概念与研究任务组织',body,'chapter03','../'))
