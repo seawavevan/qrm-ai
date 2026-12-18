@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = {3: 59, 4: 37, 5: 83}
+EXPECTED = {3: 59, 4: 37, 5: 83, 6: 43, 7: 54}
 CONTROLS = "slides viewer slide-select viewer-status slide-position previous next expand separate"
 PRIVATE = {"slide-notes", "speaker-notes", "presenter-notes", "instructor-notes"}
 SECRET = re.compile(r"sk-[a-zA-Z0-9_-]{16,}|gh[pousr]_[a-zA-Z0-9]{30,}|-----BEGIN (?:RSA )?PRIVATE KEY-----")

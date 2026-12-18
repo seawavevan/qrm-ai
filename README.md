@@ -41,6 +41,7 @@ case "$chapter" in
   03) converter=scripts/prepare_chapter03.py ;;
   04) converter=scripts/prepare_chapter04.py ;;
   05) converter=scripts/prepare_deck.py ;;
+  06|07) converter=scripts/prepare_panel.py ;;
   *) converter="scripts/prepare_chapter$chapter.py" ;;
 esac
 python3 "$converter" "$original" &&
@@ -102,3 +103,9 @@ git push origin HEAD:main
 - 对重复的 SVG 文字样式做无损合并；不重编码图片和字体。课件约 7.15 MB，可独立离线打开，并兼容章节页嵌入控制。
 - `content/chapter03-slides.json`：从原始 SVG 标题提取的逐页索引。
 - 更新时按上述两阶段流程使用章号 `03`。
+
+## 第 6、7 章
+
+- 第 6 章《识别、回归与推断》v3 共 43 页，默认使用全部路线。第 7 章《从政策事实到分析面板》v2 共 54 页，保留交互实验。两章均可按 O 查看目录，按 M 切换主讲路线。
+- 重建时先设置环境变量 `export KATEX_FONTS=/path/to/katex/fonts`，指向含 KaTeX_Size1 至 Size4 的 Regular WOFF2 字体目录（本次取自 R 文档所附 KaTeX 0.15.3，许可见 THIRD_PARTY_NOTICES.md）。转换器将字体嵌入 HTML。
+- `scripts/prepare_panel.py` 按已审核原件的 SHA-256 区分模板。新版本须重新核对备注、暂缓发布的答案和放映接口。`scripts/panel_lessons.py` 管理分节、阅读和学习任务。
